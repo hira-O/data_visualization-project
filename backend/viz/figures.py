@@ -126,7 +126,7 @@ def then_now() -> go.Figure:
     yrs, vals = [r["year"] for r in pop], [r["Payload"] for r in pop]
     then_y = 2019
     then_v, now_v = vals[yrs.index(then_y)], vals[-1]
-    top = now_v * 1.22
+    top = now_v * 1.42  # headroom so the "Today" label never clips on short screens
 
     def colours(upto: int):
         return [T.ACCENT if y in (then_y, upto) else T.rgba(T.BLUE, 0.55 if y < 2020 else 0.9) for y in yrs]
