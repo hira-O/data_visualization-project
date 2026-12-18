@@ -41,6 +41,12 @@ def n(x: float, d: int = 0) -> str:
     return f"{x:,.{d}f}"
 
 
+def ordinal(k: int) -> str:
+    """34 -> 34th, 31 -> 31st, 12 -> 12th."""
+    suffix = "th" if 10 <= k % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(k % 10, "th")
+    return f"{k}{suffix}"
+
+
 def fig(traces, frames=None, **lay) -> go.Figure:
     return go.Figure(data=traces, layout=T.layout(**lay), frames=frames or None)
 
@@ -113,7 +119,7 @@ def owners() -> go.Figure:
     """Whose satellites: payloads in orbit by owner country (log scale), the top eight and Pakistan."""
     O = data()["owners"]
     rows = O["top"] + [O["pakistan"]]
-    labels = [r["label"] for r in rows[:-1]] + [f"Pakistan ({O['pakistan']['rank']}th of {O['countries']})"]
+    labels = [r["label"] for r in rows[:-1]] + [f"Pakistan ({ordinal(O['pakistan']['rank'])} of {O['countries']})"]
     labels = [l.replace(" (incl. former USSR)", " (incl. USSR)") for l in labels]
     f = lollipop(labels, [r["v"] for r in rows], [T.BLUE] * (len(rows) - 1) + [T.PAKISTAN],
                  "Payloads in orbit, working or not (log scale)", "Owner country", log=True, unit="payloads in orbit")

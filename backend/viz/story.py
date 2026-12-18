@@ -14,7 +14,7 @@ is also decided here; the frontend just follows it.
 """
 from __future__ import annotations
 
-from .figures import BIVARIATE, data, fleet, forecast_numbers, n
+from .figures import BIVARIATE, data, fleet, forecast_numbers, n, ordinal
 from . import theme as T
 
 
@@ -100,9 +100,9 @@ def build_story() -> dict:
                       tip=f"{n(working)} satellites from CelesTrak's active element sets, positioned with SGP4 and coloured by purpose. "
                           "Pick a purpose above the globe, or a dot on the purpose chart, to show only those satellites. Drag to rotate, scroll to zoom.",
                       legend=[dict(label=p, colour=T.PURPOSE_COLOUR[p], count=purpose_n[p]) for p in T.PURPOSES]),
-                 card("owners", f"The US leads; Pakistan has {O['pakistan']['v']}", "c8-12 r1",
+                 card("owners", f"The US leads; Pakistan has {O['pakistan']['v']} in orbit", "c8-12 r1",
                       tip=f"Payloads in orbit by owner country (CelesTrak SATCAT), working or not. International organisations and companies registered "
-                          f"without a country are left out. Pakistan ranks {O['pakistan']['rank']}th of {O['countries']} countries. Log scale."),
+                          f"without a country are left out. Pakistan ranks {ordinal(O['pakistan']['rank'])} of {O['countries']} countries. Log scale."),
                  card("then_now", f"From {n(then_v)} in 2019 to {n(pop['Payload'])} today", "c8-12 r2",
                       tip="Satellites (payloads, working or not) in orbit at the end of each year, CelesTrak SATCAT. Press play to watch the count grow."),
                  card("sat_types", f"{comms_pct:.0f}% are for communications", "c8-12 r3",
