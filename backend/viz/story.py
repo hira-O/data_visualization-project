@@ -90,20 +90,23 @@ def build_story() -> dict:
 
     # At most three headline numbers per screen, so the charts, not the number cards, hold the eye.
     screens = [
-        dict(id="global", title="Global satellites",
+        dict(id="global", title="Global satellites", layout="rows3",
              question="How many satellites are up there, and what are they for?",
              insight="Most working satellites are for communications. Does the internet really travel through them?",
              chips=[dict(v=n(working), l="working satellites"), dict(v=f"{comms_pct:.0f}%", l="for communications"),
                     dict(v=f"×{pop['Payload'] / then_v:.1f}", l="more satellites in orbit than in 2019")],
              cards=[
-                 card("globe", "Every working satellite, moving live", "c1-7 r12", hero=True, kind="globe",
+                 card("globe", "Every working satellite, moving live", "c1-7 r13", hero=True, kind="globe",
                       tip=f"{n(working)} satellites from CelesTrak's active element sets, positioned with SGP4 and coloured by purpose. "
                           "Pick a purpose above the globe, or a dot on the purpose chart, to show only those satellites. Drag to rotate, scroll to zoom.",
                       legend=[dict(label=p, colour=T.PURPOSE_COLOUR[p], count=purpose_n[p]) for p in T.PURPOSES]),
                  card("sat_types", f"{comms_pct:.0f}% are for communications", "c8-12 r1",
                       tip=f"All {n(working)} working satellites, every country and operator (CelesTrak active list, {d['as_of'][:10]}). "
                           "Purpose is assigned from each satellite's name; names that match no rule are 'Other or unknown'. Click a dot to filter the globe."),
-                 card("then_now", f"From {n(then_v)} in 2019 to {n(pop['Payload'])} today", "c8-12 r2",
+                 card("owners", f"The US leads; Pakistan has {O['pakistan']['v']}", "c8-12 r2",
+                      tip=f"Payloads in orbit by owner country (CelesTrak SATCAT), working or not. International organisations and companies registered "
+                          f"without a country are left out. Pakistan ranks {O['pakistan']['rank']}th of {O['countries']} countries. Log scale."),
+                 card("then_now", f"From {n(then_v)} in 2019 to {n(pop['Payload'])} today", "c8-12 r3",
                       tip="Satellites (payloads, working or not) in orbit at the end of each year, CelesTrak SATCAT. Press play to watch the count grow."),
              ]),
         dict(id="internet", title="Internet: cables or satellites",

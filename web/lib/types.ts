@@ -29,6 +29,6 @@ export type Card = {
 /** A switch on a chart (for example World / Pakistan): layout changes and which traces show. */
 export type View = { label: string; layout: Record<string, unknown>; visible: boolean[]; note?: string; colour?: string };
 
-export type Screen = { id: string; title: string; question: string; insight: string; chips: Chip[]; cards: Card[] };
+export type Screen = { id: string; title: string; question: string; insight: string; chips: Chip[]; cards: Card[]; layout?: string };
 
 export type Story = { title: string; team: string; as_of: string; group_colours: Record<string, string>; screens: Screen[] };

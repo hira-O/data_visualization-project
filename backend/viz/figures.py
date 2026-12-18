@@ -115,8 +115,12 @@ def owners() -> go.Figure:
     rows = O["top"] + [O["pakistan"]]
     labels = [r["label"] for r in rows[:-1]] + [f"Pakistan ({O['pakistan']['rank']}th of {O['countries']})"]
     labels = [l.replace(" (incl. former USSR)", " (incl. USSR)") for l in labels]
-    return lollipop(labels, [r["v"] for r in rows], [T.BLUE] * (len(rows) - 1) + [T.PAKISTAN],
-                    "Payloads in orbit, working or not (log scale)", "Owner country", log=True, unit="payloads in orbit")
+    f = lollipop(labels, [r["v"] for r in rows], [T.BLUE] * (len(rows) - 1) + [T.PAKISTAN],
+                 "Payloads in orbit, working or not (log scale)", "Owner country", log=True, unit="payloads in orbit")
+    # nine rows in a compact card: smaller dots and text so every country keeps its label
+    f.update_traces(marker_size=10, textfont_size=11, selector=dict(mode="markers+text"))
+    f.update_yaxes(tickfont_size=11, tickmode="array", tickvals=labels[::-1], ticktext=labels[::-1])
+    return f
 
 
 def then_now() -> go.Figure:
@@ -273,10 +277,10 @@ def traffic() -> go.Figure:
         xaxis=dict(visible=False, range=[-0.7, 23], fixedrange=True), yaxis=dict(visible=False, range=[-0.8, 9.8], fixedrange=True),
         annotations=[
             dict(x=10.6, y=9.4, xanchor="left", yanchor="top", align="left", showarrow=False, font=dict(size=13, color=T.INK2),
-                 text=f"<span style='font-size:30px;color:{T.ACCENT}'><b>99</b></span><br><b style='color:{T.INK}'>by submarine cable</b>"
+                 text=f"<span style='font-size:30px;color:{T.ACCENT}'><b>99%</b></span>  <b style='color:{T.INK};font-size:15px'>Cables</b>"
                       "<br>Huge capacity, fixed routes<br>along the sea floor"),
             dict(x=10.6, y=3.2, xanchor="left", yanchor="top", align="left", showarrow=False, font=dict(size=13, color=T.INK2),
-                 text=f"<span style='font-size:30px;color:{T.ORANGE}'><b>1</b></span><br><b style='color:{T.INK}'>by satellite</b>"
+                 text=f"<span style='font-size:30px;color:{T.ORANGE}'><b>1%</b></span>  <b style='color:{T.INK};font-size:15px'>Satellites</b>"
                       "<br>Reaches ships, planes and<br>places cables cannot"),
             dict(x=9.4, y=0, ax=10.5, ay=0.4, axref="x", ayref="y", xref="x", yref="y", showarrow=True, arrowhead=0, arrowcolor=T.ORANGE,
                  arrowwidth=1.4, text=""),
