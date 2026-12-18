@@ -1,8 +1,10 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getJSON } from "@/lib/api";
 import type { Card as CardT, Screen, Story } from "@/lib/types";
 import ActionTiles from "./ActionTiles";
+import Consequences from "./Consequences";
+import ForecastReveal from "./ForecastReveal";
 import BivariateKey from "./BivariateKey";
 import Card from "./Card";
 import LiveGlobe from "./LiveGlobe";
@@ -13,33 +15,49 @@ import { setTheme, useTheme } from "@/lib/theme";
 
 type Pick = { only: string | null; toggle: (label: string) => void };
 
-function CardBody({ c, pick }: { c: CardT; pick: Pick }) {
-  const colours = Object.fromEntries((c.legend ?? []).map((g) => [g.label, g.colour]));
+function CardBody({ c, pick, onReveal }: { c: CardT; pick: Pick; onReveal: (on: boolean) => void }) {
+  // memoised: a new object on every render restarted the globe (and its 17,000 orbit records) on each filter click
+  const colours = useMemo(() => Object.fromEntries((c.legend ?? []).map((g) => [g.label, g.colour])), [c.legend]);
+  const shown = c.legend?.find((g) => g.label === pick.only);
   switch (c.kind) {
-    case "globe": return <LiveGlobe colours={colours} only={pick.only} />;
+    case "globe": return (
+      <>
+        <LiveGlobe colours={colours} only={pick.only} />
+        {shown && (
+          <div className="pick-note" style={{ "--c": shown.colour } as React.CSSProperties}>
+            <i />Showing only <b>{shown.label}</b>: {shown.count.toLocaleString("en-US")} satellites
+          </div>
+        )}
+      </>
+    );
     case "pkmap": return <PakistanLive />;
     case "rings": return <NavRings rings={c.rings ?? []} />;
     case "tiles": return <ActionTiles tiles={c.tiles ?? []} />;
+    case "forecast": return <ForecastReveal id={c.id} compare={c.compare!} onReveal={onReveal} />;
+    case "consequences": return <Consequences items={c.items ?? []} />;
     default:
       return (
         <>
-          <PlotlyFigure id={c.id} views={c.views} onPick={c.id === "sat_types" ? pick.toggle : undefined} />
+          <PlotlyFigure id={c.id} views={c.views} big={c.switch} onPick={c.id === "sat_types" ? pick.toggle : undefined}
+            selected={c.id === "sat_types" ? pick.only : undefined} />
           {c.bivariate && <BivariateKey grid={c.bivariate} />}
         </>
       );
   }
 }
 
+/** The globe's filter: one button per purpose, in the purpose colours. The chosen one fills with its colour; the rest fade. */
 function Legend({ items, pick }: { items: NonNullable<CardT["legend"]>; pick: Pick }) {
   return (
     <div className="legend" role="group" aria-label="Show one purpose on the globe">
+      <span className="legend-l">Filter</span>
+      <button className="lg all" aria-pressed={!pick.only} onClick={() => pick.only && pick.toggle(pick.only)}>All</button>
       {items.map((g) => (
         <button key={g.label} className="lg" aria-pressed={pick.only === g.label} data-dim={!!pick.only && pick.only !== g.label}
-          onClick={() => pick.toggle(g.label)}>
-          <i style={{ background: g.colour }} />{g.label} {g.count.toLocaleString("en-US")}
+          style={{ "--c": g.colour } as React.CSSProperties} onClick={() => pick.toggle(g.label)}>
+          <i />{g.label.replace(" (GPS and others)", "")}
         </button>
       ))}
-      {pick.only && <button className="lg clear" onClick={() => pick.toggle(pick.only!)}>Show all</button>}
     </div>
   );
 }
@@ -50,6 +68,7 @@ export default function Dashboard() {
   const [err, setErr] = useState<string | null>(null);
   const [cur, setCur] = useState(0);
   const [only, setOnly] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
   const theme = useTheme();
   const pick: Pick = { only, toggle: (label) => setOnly((o) => (o === label ? null : label)) };
 
@@ -96,7 +115,11 @@ export default function Dashboard() {
           <p>{s.question}</p>
         </div>
         <div className="chips">
-          {s.chips.map((c) => <div key={c.l} className={`chip${c.pk ? " pk" : ""}`}><b className="num">{c.v}</b><span>{c.l}</span></div>)}
+          {s.chips.map((c) => (
+            <div key={c.l} className={`chip${c.pk ? " pk" : ""}${c.est ? " est" : ""}${c.reveal ? (revealed ? " revealed" : " hidden-v") : ""}`}>
+              <b className="num">{c.reveal && revealed ? c.reveal : c.v}</b><span>{c.l}</span>
+            </div>
+          ))}
         </div>
         <button className="theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>
           {theme === "dark"
@@ -108,9 +131,10 @@ export default function Dashboard() {
 
       <main className="screen" key={s.id}>
         {s.cards.map((c) => (
-          <Card key={c.id} question={c.question} title={c.title} tip={c.tip} grid={c.grid} hero={c.hero} bleed={c.kind === "globe" || c.kind === "pkmap" || !!c.bivariate}
+          <Card key={c.id} question={c.question} title={c.title} tip={c.tip} grid={c.grid} hero={c.hero} badge={c.badge}
+            bleed={c.kind === "globe" || c.kind === "pkmap" || !!c.bivariate}
             head={c.legend && <Legend items={c.legend} pick={pick} />}>
-            <CardBody c={c} pick={pick} />
+            <CardBody c={c} pick={pick} onReveal={setRevealed} />
           </Card>
         ))}
       </main>

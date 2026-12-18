@@ -28,16 +28,22 @@ button{font:inherit;color:inherit}
 .chips{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 14px;min-width:120px;display:flex;flex-direction:column;justify-content:center;backdrop-filter:blur(6px)}
 .chip .num{display:block;font-size:clamp(17px,1.45vw,22px);font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chip span{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px;white-space:nowrap}
+.chip span{display:block;font-size:12.5px;color:var(--ink3);margin-top:2px;white-space:nowrap}
 .chip.pk .num{color:var(--pk)}
+/* an estimate never looks like a count: dashed amber outline */
+.chip.est{border-style:dashed;border-color:rgba(210,142,5,.7)}
+.chip.est .num{color:#E8A93A}
+.chip.hidden-v .num{color:var(--ink3)}
+.chip.revealed{border-color:var(--acc)}.chip.revealed .num{color:var(--acc)}
 
 .screen{min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
 .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;
 box-shadow:var(--shadow)}
 .ch{display:flex;align-items:flex-start;gap:8px;padding:11px 14px 0 16px}
 .ct{min-width:0}
-.q{margin:0 0 2px;font-size:11.5px;font-weight:500;color:var(--acc);line-height:16px}
-.card h3{font-size:14px;font-weight:600;line-height:19px}
+.q{margin:0 0 2px;font-size:12px;font-weight:500;color:var(--acc);line-height:16px}
+.card h3{font-size:16px;font-weight:600;line-height:21px}
+.card.hero h3{font-size:18px;line-height:23px}
 .info{margin-left:auto;margin-top:2px;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--ink3);font:600 11px Inter,sans-serif;display:grid;place-items:center;cursor:help;position:relative}
 .info:hover::after,.info:focus::after{content:attr(data-tip);position:absolute;right:0;top:26px;width:260px;padding:10px 12px;background:var(--solid);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:10px;
 color:var(--ink2);font:400 12px/1.45 Inter,sans-serif;z-index:30;text-align:left;white-space:normal}
@@ -45,7 +51,7 @@ color:var(--ink2);font:400 12px/1.45 Inter,sans-serif;z-index:30;text-align:left
 .card.bleed .body{margin:6px 0 0}
 .plot{position:absolute;inset:0}
 .err{position:absolute;inset:auto 14px 14px;color:var(--ink3);font-size:12px}
-.c1-8{grid-column:1/9}.c7-9{grid-column:7/10}.c10-12{grid-column:10/13}.c1-12{grid-column:1/13}.c9-12{grid-column:9/13}.c1-6{grid-column:1/7}.c7-12{grid-column:7/13}.c1-4{grid-column:1/5}.c5-8{grid-column:5/9}
+.c1-7{grid-column:1/8}.c8-12{grid-column:8/13}.c1-8{grid-column:1/9}.c7-9{grid-column:7/10}.c10-12{grid-column:10/13}.c1-12{grid-column:1/13}.c9-12{grid-column:9/13}.c1-6{grid-column:1/7}.c7-12{grid-column:7/13}.c1-4{grid-column:1/5}.c5-8{grid-column:5/9}
 .r1{grid-row:1}.r2{grid-row:2}.r12{grid-row:1/3}
 
 .foot{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
@@ -61,16 +67,38 @@ color:var(--ink2);font:400 12px/1.45 Inter,sans-serif;z-index:30;text-align:left
 .dots button[aria-current=true]{width:28px;background:var(--acc)}
 .insight{font-size:13px;color:var(--ink2);margin:0}
 
-.legend{display:flex;flex-wrap:wrap;gap:4px 6px;padding:8px 10px 0;font-size:11.5px;color:var(--ink2)}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
-.lg{background:none;border:1px solid transparent;border-radius:10px;padding:2px 8px;font-size:11.5px;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center}
-.lg:hover{border-color:var(--line)}
-.lg[aria-pressed=true]{border-color:var(--acc);color:var(--ink)}
-.lg[data-dim=true]{opacity:.45}
-.lg.clear{color:var(--acc)}
+/* the globe's purpose filter: real buttons, the chosen one filled with its own colour */
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px 0 16px;font-size:13px;color:var(--ink2)}
+.legend-l{font-size:12px;color:var(--ink3);margin-right:2px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--c)}
+.lg{--c:var(--acc);background:var(--solid);border:1px solid var(--line);border-radius:15px;height:30px;padding:0 12px;font-size:13px;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;transition:opacity .15s}
+.lg:hover{border-color:var(--c);color:var(--ink)}
+.lg[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#07111F;font-weight:600}
+.lg[aria-pressed=true] i{background:#07111F}
+.lg.all[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.lg[data-dim=true]{opacity:.5}
+.pick-note{position:absolute;left:16px;top:10px;z-index:4;padding:8px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--c);font-size:14px;color:var(--ink2)}
+.pick-note b{color:var(--ink)}.pick-note i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--c)}
 .tools{position:absolute;top:4px;right:16px;z-index:5;display:flex;gap:8px}
 .tb{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--solid);color:var(--ink2);font-size:12px;cursor:pointer}
-.tb[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+.tb[aria-pressed=true]{color:var(--on-acc);background:var(--acc);border-color:var(--acc);font-weight:600}
+.tb:hover{border-color:var(--acc);color:var(--ink)}
+/* a large switch, for cards where switching is the point (satellites / debris) */
+.seg{position:absolute;top:0;left:0;z-index:5;display:flex;align-items:center;gap:6px;padding:4px;border-radius:22px;border:1px solid var(--line);background:var(--solid)}
+.seg-l{font-size:12px;color:var(--ink3);padding:0 6px 0 10px}
+.sg{--c:var(--acc);height:34px;padding:0 16px;border-radius:17px;border:0;background:none;color:var(--ink2);font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.sg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.sg:hover{color:var(--ink)}
+.sg[aria-pressed=true]{background:var(--c);color:#07111F;font-weight:600}
+.sg[aria-pressed=true] i{background:#07111F}
+.plot.under-seg{top:52px}
+/* what kind of number a card shows */
+.badge{flex:none;margin-top:2px;height:22px;padding:0 9px;border-radius:11px;font:600 11px/20px Inter,sans-serif;letter-spacing:.03em;text-transform:uppercase;border:1px solid}
+.badge.counted{color:var(--acc);border-color:var(--acc)}
+.badge.estimate{color:#E8A93A;border-color:#E8A93A;border-style:dashed}
+.badge.forecast{color:var(--acc);border-color:var(--acc);border-style:dashed}
+.badge+.info{margin-left:8px}
+.ct+.badge{margin-left:auto}
 .note{position:absolute;top:8px;left:16px;z-index:4;padding:6px 12px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:12.5px;color:var(--ink)}
 .status{position:absolute;left:16px;bottom:12px;padding:4px 10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums;z-index:4}
 .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:6px;box-shadow:0 0 8px var(--acc)}
@@ -81,15 +109,45 @@ color:var(--ink2);font:400 12px/1.45 Inter,sans-serif;z-index:30;text-align:left
 .ring b{display:block;font-size:15px;margin-top:10px}
 .ring span{font-size:12.5px;color:var(--ink3)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;height:100%}
-.tile{background:var(--sub);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.tile{background:var(--sub);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center}
 .c1-12 .tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr}
 .tile svg{flex:none;width:28px;height:28px;stroke:var(--acc);fill:none;stroke-width:1.7}
 .tile b{display:block;font-size:13.5px;margin-bottom:2px}
-.tile span{font-size:12px;color:var(--ink2)}
+.tile span{font-size:12.5px;color:var(--ink2)}
+/* Pakistan: the numbered list under the live map */
+.plot.pk-plot{bottom:64px}
+.pk-plot~.status{bottom:76px}
+.pk-list{position:absolute;left:12px;right:12px;bottom:10px;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pk-list li{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--sub);border:1px solid var(--line);min-width:0}
+.pk-list li[data-over=true]{border-color:var(--pk)}
+.pk-list li>b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--pk);color:#07202A;font:600 12px/22px 'Space Grotesk',sans-serif;text-align:center}
+.pk-list span{min-width:0;display:flex;flex-direction:column}
+.pk-list strong{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-list small{font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-list li[data-over=true] small{color:var(--pk)}
+/* the future: reveal button and today-vs-2041 panel */
+.reveal{position:absolute;right:24px;top:50%;transform:translateY(-50%);z-index:5;height:52px;padding:0 24px;border-radius:26px;border:0;background:var(--acc);color:var(--on-acc);
+font:600 16px 'Space Grotesk',Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 6px rgba(61,214,245,.15),0 8px 30px rgba(0,0,0,.35)}
+.reveal:hover{filter:brightness(1.08)}
+.reveal:disabled{opacity:.75;cursor:progress}
+.vs{position:absolute;left:80px;top:34px;z-index:5;width:min(360px,46%);padding:14px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line);display:grid;gap:8px}
+.vs-row{display:grid;grid-template-columns:52px auto;column-gap:10px;row-gap:4px;align-items:baseline}
+.vs-row span{font-size:13px;color:var(--ink2)}
+.vs-row .num{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.vs-row i{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:var(--ink2)}
+.vs-row.fut .num{color:var(--acc)}.vs-row.fut i{background:var(--acc)}
+.vs p{margin:2px 0 0;font-size:13px;color:var(--ink2)}.vs p b{color:var(--ink)}
+.vs .tb{justify-self:start}
+.cons{list-style:none;margin:0;padding:0;height:100%;display:grid;grid-template-rows:repeat(3,1fr);gap:8px}
+.cons li{display:flex;align-items:center;gap:14px;padding:6px 12px;border-radius:12px;background:var(--sub);border:1px solid var(--line)}
+.cons .num{flex:none;width:96px;font-size:24px;font-weight:600;color:var(--ink)}
+.cons li:first-child .num{color:var(--acc)}.cons li:nth-child(2) .num{color:#F08A4B}
+.cons span{display:block;font-size:14px;font-weight:500}
+.cons small{display:block;font-size:12px;color:var(--ink3)}
 .biv{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;gap:8px;align-items:flex-end;font-size:11px;color:var(--ink2)}
 .biv-y{writing-mode:vertical-rl;transform:rotate(180deg)}
 .biv-grid{display:grid;grid-template-columns:repeat(3,16px);grid-template-rows:repeat(3,16px);gap:2px}
-.biv-grid i{display:block}
+.biv-grid i{display:block;opacity:.75}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--ink2);text-align:center}
 .loading p{font-size:12px;color:var(--ink3)}
 
@@ -110,6 +168,13 @@ color:var(--ink2);font:400 12px/1.45 Inter,sans-serif;z-index:30;text-align:left
   .screen>.card{grid-column:1!important;grid-row:auto!important;min-height:360px}
   .foot{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;grid-row:1}.screen>.card.hero{min-height:460px}
   .rings{grid-template-columns:repeat(2,1fr)}
+  .pk-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plot.pk-plot{bottom:200px}.pk-plot~.status{bottom:212px}
+  .screen>.card.c1-8.hero:has(.pk-list){min-height:620px}
+  .vs{left:12px;top:12px;width:auto;right:12px}
+  .reveal{right:50%;transform:translate(50%,-50%);font-size:14px}
+  .legend{padding:8px 10px 0}.lg{height:28px;padding:0 10px;font-size:12px}
+  .seg{position:relative;margin-bottom:8px;width:max-content}.plot.under-seg{top:56px}
 }
 
 /* theme switch in the header */

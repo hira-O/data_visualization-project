@@ -10,11 +10,15 @@ export type Fleet = {
 
 export type PkSat = { name: string; display: string; norad: number; regime: string; mission: string; role: string };
 
-export type Chip = { v: string; l: string; pk?: boolean };
+export type Chip = { v: string; l: string; pk?: boolean; est?: boolean; reveal?: string };
 
 export type Card = {
   id: string; question?: string; title: string; grid: string; tip: string; hero: boolean;
-  kind: "figure" | "globe" | "pkmap" | "rings" | "tiles";
+  kind: "figure" | "globe" | "pkmap" | "rings" | "tiles" | "forecast" | "consequences";
+  badge?: "Counted" | "Estimate" | "Forecast";
+  switch?: boolean; // the views switch is the card's main control: drawn large, in the card header
+  compare?: { today: number; future: number; low: number; high: number; year: number };
+  items?: { v: string; t: string; s: string }[];
   legend?: { label: string; colour: string; count: number }[];
   bivariate?: string[][];
   rings?: { name: string; who: string; avg: number; total: number }[];
@@ -23,7 +27,7 @@ export type Card = {
 };
 
 /** A switch on a chart (for example World / Pakistan): layout changes and which traces show. */
-export type View = { label: string; layout: Record<string, unknown>; visible: boolean[]; note?: string };
+export type View = { label: string; layout: Record<string, unknown>; visible: boolean[]; note?: string; colour?: string };
 
 export type Screen = { id: string; title: string; question: string; insight: string; chips: Chip[]; cards: Card[] };
 
