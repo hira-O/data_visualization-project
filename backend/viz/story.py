@@ -115,7 +115,12 @@ def build_story() -> dict:
              chips=[dict(v=n(d["cables"]["n"]), l="submarine cables"), dict(v="≈ 99%", l="of traffic by cable"),
                     dict(v=n(constellations), l="internet satellites")],
              cards=[
-                 card("cable_map", f"{n(d['cables']['n'])} cables on the sea floor carry the internet", "c1-8 r12", hero=True,
+                 card("internet_split", f"{n(constellations)} internet satellites, {n(groups['Starlink'])} of them Starlink", "c1-4 r1",
+                      tip=f"The {n(comms)} communications satellites split into broadband internet constellations ({n(constellations)}) "
+                          "and other communications satellites (TV, phone and data relay). Many satellites, but about 1% of the traffic."),
+                 card("traffic", "99 of every 100 bytes cross borders by cable", "c1-4 r2",
+                      tip="Share of international internet traffic carried by submarine cables and by satellites. UN News, 2026. Each square is 1%."),
+                 card("cable_map", f"{n(d['cables']['n'])} cables on the sea floor carry the internet", "c5-12 r12", hero=True,
                       tip="Bright lines are submarine cables (TeleGeography). Countries are coloured by share of people online (World Bank) "
                           "and cable landing points.",
                       bivariate=[[BIVARIATE[row][col] for col in range(3)] for row in (2, 1, 0)],
@@ -123,11 +128,6 @@ def build_story() -> dict:
                              dict(label="Pakistan", layout={"geo.lonaxis.range": [32, 100], "geo.lataxis.range": [6, 40]}, visible=[True, True, True, True, True],
                                   note=f"Pakistan: {len(pkc['names'])} cables land at {', '.join(p['name'] for p in pkc['landings'])}; "
                                        f"{pak['internet_pct']:.0f}% of people online")]),
-                 card("traffic", "99 of every 100 bytes cross borders by cable", "c9-12 r1",
-                      tip="Share of international internet traffic carried by submarine cables and by satellites. UN News, 2026. Each square is 1%."),
-                 card("internet_split", f"{n(constellations)} internet satellites, {n(groups['Starlink'])} of them Starlink", "c9-12 r2",
-                      tip=f"The {n(comms)} communications satellites split into broadband internet constellations ({n(constellations)}) "
-                          "and other communications satellites (TV, phone and data relay). Many satellites, but about 1% of the traffic."),
              ]),
         dict(id="pakistan", title="Pakistan",
              question="What has Pakistan put in orbit, and where are its satellites now?",
