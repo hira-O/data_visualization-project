@@ -1,0 +1,15 @@
+name,launch_date,rocket,launch_site,role,mission,built_by,status_2026,norad,source
+Badr-1,1990-07-16,Long March 2E,"Xichang, China",Technology,Pakistan's first satellite,SUPARCO,Re-entered Dec 1990,20685,keeptrack.space/deep-dive/pakistans-satellites
+Badr-B,2001-12-10,Zenit-2,"Baikonur, Kazakhstan",Technology,Technology demonstration,SUPARCO,Inactive,27003,keeptrack.space/deep-dive/pakistans-satellites
+PakSat-1R,2011-08-11,Long March 3B,"Xichang, China",Communications,Geostationary communications at 38 E,China (CGWIC) for SUPARCO,Retired,37779,keeptrack.space/deep-dive/pakistans-satellites
+iCube-1,2013-11-21,Dnepr,"Yasny, Russia",Student,Student cubesat (Institute of Space Technology),IST Islamabad,Inactive,39432,keeptrack.space/deep-dive/pakistans-satellites
+PakTES-1A,2018-07-09,Long March 2C,"Jiuquan, China",Technology,Technology and imaging,SUPARCO,Active,43529,keeptrack.space/deep-dive/pakistans-satellites
+PRSS-1,2018-07-09,Long March 2C,"Jiuquan, China",Earth observation,Remote sensing,China and Pakistan,Active,43530,keeptrack.space/deep-dive/pakistans-satellites
+iCube-Qamar,2024-05-03,Long March 5,"Wenchang, China",Science,Lunar cubesat on Chang'e 6,IST Islamabad,Lunar orbit,59629,keeptrack.space/deep-dive/pakistans-satellites
+PakSat-MM1,2024-05-30,Long March 3B,"Xichang, China",Communications,Geostationary communications and broadband,CASC for SUPARCO,Active,59915,keeptrack.space/deep-dive/pakistans-satellites
+PAUSAT-1,2025-01-14,Falcon 9 (Transporter-12),"Vandenberg, USA",Student,University imaging cubesat,Air University with Istanbul Technical University,Active,62653,nanosats.eu/sat/pausat1 (NORAD from CelesTrak GP)
+PRSC-EO1,2025-01-17,Long March 2D,"Jiuquan, China",Earth observation,Electro optical imaging,SUPARCO,Active,62725,keeptrack.space/deep-dive/pakistans-satellites
+PRSC-S1,2025-07-31,Kuaizhou-1A,"Xichang, China",Earth observation,Earth observation,China for SUPARCO,Active,65055,keeptrack.space/deep-dive/pakistans-satellites
+PRSC-HS1,2025-10-19,Kinetica-1,"Jiuquan, China",Earth observation,Hyperspectral imaging,China for SUPARCO,Not yet in catalogue,,keeptrack.space/deep-dive/pakistans-satellites
+PRSC-EO2,2026-02-12,Jielong-3,"Sea platform off Yangjiang, China",Earth observation,Electro optical imaging,SUPARCO,Not yet in catalogue,,keeptrack.space/deep-dive/pakistans-satellites
+PRSC-EO3,2026-04-25,Long March 6,"Taiyuan, China",Earth observation,Imaging and technology demonstration,SUPARCO,Active,68835,keeptrack.space/deep-dive/pakistans-satellites

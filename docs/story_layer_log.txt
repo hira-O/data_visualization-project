@@ -1,0 +1,88 @@
+1. Active fleet by launch year
+  16,928 element sets in, 16,928 kept, 0 dropped (unparseable launch id or motion)
+  wrote fleet_compact.json (430 KB)
+2. LEO shells (25 km) filled by launch year
+  72 bins x 27 years; 95% of active satellites sit between 200 and 2000 km
+  wrote shells_by_year.json (23 KB)
+3. Objects added to orbit vs re-entered
+  wrote flows_by_year.json (5 KB)
+4. Stock and flow scenarios to 2041
+  exit rate 2021 to 2025: 0.022 to 0.095 (mean 0.067) of last year's stock
+  objects added per year: 587 (2015 to 2019), 3,818 (2023 to 2025)
+  slow     -> 18,067 objects in 2041
+  current  -> 49,182 objects in 2041
+  fast     -> 108,431 objects in 2041
+  wrote scenarios.json (2 KB)
+5. Satellites vs internet use, inside each income group
+  stale value set to missing: American Samoa (0.0% in 1990)
+  stale value set to missing: Northern Mariana Islands (0.0% in 1990)
+  stale value set to missing: Korea, Dem. People's Rep. (0.0% in 2004)
+  stale value set to missing: Turks and Caicos Islands (0.0% in 1990)
+  wrote countries_story.json (48 KB)
+  wrote data_issues.json (1 KB)
+  Low income             n= 24  rho=-0.01  median online 19.3%
+  Lower middle income    n= 47  rho=+0.24  median online 55.8%
+  Upper middle income    n= 59  rho=+0.34  median online 81.6%
+  High income            n= 79  rho=+0.34  median online 92.7%
+  wrote wealth_check.json (1 KB)
+6. Internet use by cable landing points
+  None (landlocked or unconnected)   n= 54 median 81%
+  1                                  n= 28 median 60%
+  2 to 5                             n= 73 median 76%
+  6 to 20                            n= 33 median 88%
+  More than 20                       n= 21 median 92%
+  wrote landing_groups.json (15 KB)
+done
+1. Orbital features from the stratified in-orbit sample (notebook 01)
+  10,000 objects in, 0 removed by the orbit validity check
+2. K-means: choosing k
+  k= 2  inertia=  12690.0  silhouette=0.701
+  k= 3  inertia=   7810.7  silhouette=0.711
+  k= 4  inertia=   3431.1  silhouette=0.621
+  k= 5  inertia=   2765.1  silhouette=0.565
+  k= 6  inertia=   2277.3  silhouette=0.554
+  k= 7  inertia=   1901.4  silhouette=0.560
+  k= 8  inertia=   1668.2  silhouette=0.533
+  k= 9  inertia=   1454.2  silhouette=0.542
+  k=10  inertia=   1256.5  silhouette=0.542
+  chosen k = 4 (best silhouette with at least 4 groups)
+  cluster 0: Low inclination low orbit                     n= 3911 alt=   483 km incl= 53.2
+  cluster 1: Sun synchronous and polar                     n= 4622 alt=   806 km incl= 97.4
+  cluster 2: Navigation and transfer orbits                n=  790 alt= 18206 km incl= 25.1
+  cluster 3: Geostationary belt                            n=  677 alt= 35787 km incl=  9.3
+  wrote orbit_clusters.json (132 KB)
+3. PCA on five orbital features
+  explained variance: PC1 67.4%, PC2 19.0%, PC3 13.2%, PC4 0.4%, PC5 0.0%
+  wrote pca_2d.json (100 KB)
+4. Ward hierarchical clustering of countries
+  k=2  silhouette=0.356
+  k=3  silhouette=0.361
+  k=4  silhouette=0.288
+  k=5  silhouette=0.284
+  k=6  silhouette=0.282
+  k=7  silhouette=0.275
+  k=8  silhouette=0.278
+  chosen k = 3 (best silhouette with at least 3 groups)
+  cluster 0: Least connected                    n= 48 online= 29.4% sats=0
+  cluster 1: Connected, without satellites      n=117 online= 83.8% sats=0
+  cluster 2: Connected, with some satellites    n= 44 online= 90.3% sats=26
+  adjusted Rand index vs World Bank income groups: 0.169
+  wrote country_clusters.json (28 KB)
+  wrote countries_story.json (48 KB)
+5. Outlier checks (IQR and z score)
+  Payload      n= 5820 IQR outliers=  812 z>3= 412 (of which above 30,000 km: 422)
+  Rocket body  n=  645 IQR outliers=    6 z>3=   4 (of which above 30,000 km: 98)
+  Debris       n= 3533 IQR outliers=  621 z>3=  48 (of which above 30,000 km: 47)
+  internet use: IQR outliers=0 z>3=0
+  wrote outliers.json (2 KB)
+6. Sankey: object type -> orbit zone -> altitude band
+  wrote sankey.json (1 KB)
+7. Pakistan's satellites and what crosses Pakistan
+  PAKTES 1A    launched 2018     568 km  Sun synchronous low orbit
+  PRSS-1       launched 2018     622 km  Sun synchronous low orbit
+  PAKSAT-MM1   launched 2024   35787 km  Geostationary
+  PRSC-EO1     launched 2025     513 km  Sun synchronous low orbit
+  PRSC-S1      launched 2025     543 km  Low orbit
+  PRSC-E03     launched 2026     544 km  Low orbit
+  wrote pakistan_satellites.json (2 KB)
+done

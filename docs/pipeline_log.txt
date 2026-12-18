@@ -1,0 +1,64 @@
+Reference time 2026-12-07 06:00 UTC
+1. Active fleet (CelesTrak GP / OMM element sets)
+  16,928 rows in
+  [PASS ] Fleet · Every field parses to a number or a date: 0 unparseable rows
+  [PASS ] Fleet · Duplicate catalogue numbers: 0 rows share a NORAD id
+  [PASS ] Fleet · Duplicate international designators: 0 rows share an id
+  [WARN ] Fleet · Identical element sets under different ids: 18 rows -> kept, flagged
+  [PASS ] Fleet · eccentricity in [0, 1): 0 rows break it
+  [PASS ] Fleet · inclination in [0, 180]: 0 rows break it
+  [PASS ] Fleet · angles in [0, 360): 0 rows break it
+  [PASS ] Fleet · mean motion in (0, 17] rev/day: 0 rows break it
+  [WARN ] Fleet · |BSTAR| below 1 (drag term plausible): 38 sets with |BSTAR| >= 1, all newly launched HULIANWANG, O3B, QIANFAN batches still raising orbit -> kept; SGP4 decides whether the set is usable
+  [PASS ] Fleet · Constellation label matches the name rule: 0 labels differ
+  [PASS ] Fleet · Launch year parses from the designator (YYYY-NNNP): 0 designators do not parse
+  [PASS ] Fleet · SGP4 semi-major axis agrees with Kepler's third law: max difference 0.092%
+  [PASS ] Fleet · Perigee above 150 km (not re-entering): 0 objects below 150 km -> kept in the table, flagged; SGP4 decides below
+  [WARN ] Fleet · Element set younger than 14 days: 5 stale sets; median age 2.2 d, oldest 18.1 d -> kept, flagged as stale
+  [FIXED] Fleet · SGP4 propagates cleanly to 2026-12-07 06:00 UTC: 1 failures, error codes {1: 1} -> dropped (decayed or invalid set)
+  16,927 satellites kept for the live fleet
+2. Which satellites pass over Pakistan (24 h from the reference time, 20 s steps)
+  [FIXED] Pakistan · Hourly overhead average agrees with the analytic orbital density: simulation 28.4, analytic 28.6, earlier export 81.8 -> earlier export replaced by the SGP4 simulation
+  ground track inside Pakistan: 15,508 (earlier export said 9,249)
+  above 10 deg from Islamabad : 16,634
+  [FIXED] Pakistan · Over-Pakistan flag reproduces with a 20 s SGP4 run and the Natural Earth border: recomputed 15,508 vs exported 9,249 -> recomputed values used
+  step size check on a 1,500 satellite sample: 60 s finds 87.1%, 20 s 90.9%, 5 s 91.2%, so 20 s is within 0.3 points
+3. Cross-table reconciliation
+  [PASS ] Catalogue · Objects in orbit: types add up to the total, every year: 0 years differ
+  [PASS ] Catalogue · Last year's stock equals the KPI 'objects in orbit': 35,320 vs 35,320
+  [PASS ] Catalogue · Payload stock equals its KPI: 20,468 vs 20,468
+  [PASS ] Catalogue · Debris stock equals its KPI: 12,535 vs 12,535
+  [PASS ] Catalogue · Rocket body stock equals its KPI: 2,309 vs 2,309
+  [PASS ] Catalogue · Re-entries: types add up to the total: 0 years differ
+  [PASS ] Flows · Flow table stock equals the yearly stock: 0 years differ
+  [PASS ] Flows · added + removed = net: 0 years break it
+  [PASS ] Flows · Stock change equals net flow (stock-flow identity): 0 years break it
+  [PASS ] Flows · Removed equals that year's re-entries: 0 years differ
+  [WARN ] Sankey · Flow is conserved between the two stages: 34,314 vs 34,313 -> difference comes from rounding the scaled stage 2 shares; left as exported
+  [WARN ] Sankey · Sankey covers every object in orbit: missing per type Payload 600, Rocket body 172, Debris 233, Unknown 1 -> objects without apogee or perigee in SATCAT cannot be placed in a zone; shown as a note
+  [PASS ] Statistics · Chi-square (type x zone) recomputed from its own table: chi2 5,167.6 (exported 5,167.6), dof 9, V 0.224
+  [PASS ] Statistics · Chi-square (outcome x era) recomputed: chi2 197.6 (exported 197.6), V 0.214
+  [PASS ] Countries · ISO3 codes are unique: 0 duplicates
+  [PASS ] Countries · Internet use within 0 to 100%: 0 out of range
+  [FIXED] Countries · Region names trimmed: trailing spaces removed from region labels -> standardised
+  [PASS ] Countries · Income group is one of the four World Bank groups: 0 other labels
+  [PASS ] Countries · Payloads in orbit never exceed payloads ever launched: 0 rows break it
+  [WARN ] Countries · Latest internet value from 2015 or later: 5 countries rely on an older value -> flagged as stale in the tooltip
+  [PASS ] Cables · Landing point coordinates valid: 0 invalid
+  [PASS ] Cables · Landing points unique: 0 duplicates
+  [PASS ] Cables · Landing points per country match the point list: 0 countries differ
+  recomputed: Pearson r(log sats, internet) 0.374 p=2.4e-08; Spearman 0.420; cables r 0.314; n=209
+  [PASS ] Launches · Site failure rate = failures / launches: 0 sites differ
+  [PASS ] Launches · Outcome counts are non-negative integers: ok
+  [PASS ] Atmosphere · Al2O3 band ordered low <= mid <= high: ok
+  [PASS ] Forecast · Scenario band ordered low <= mid <= high: ok
+  [PASS ] Owners · Owner payloads in orbit <= ever launched: 0 owners break it
+  [PASS ] Owners · Owner table adds up to the payload KPI: 20,468 vs 20,468
+  [PASS ] Debris sample · Perigee never above apogee: 0 rows
+  [PASS ] Debris sample · Stratified sample keeps the real type shares: largest share gap 0.25 points
+  [FIXED] Fleet · Constellation counts match the cleaned fleet: Starlink 11178→11177 -> counts taken from the cleaned fleet
+  Pakistan's own satellites in the active set: PRSC-EO1, PRSC-E03, PAKSAT-MM1, PRSC-S1, PAKTES 1A, PRSS-1, PAUSAT-1
+  wrote dash.json (1,366 KB)
+  wrote fleet.json (3,086 KB)
+  wrote quality.json (8 KB)
+Checks: {'pass': 38, 'fixed': 5, 'warn': 6}

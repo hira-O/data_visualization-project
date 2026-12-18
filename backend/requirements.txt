@@ -1,0 +1,9 @@
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.4
+sgp4>=2.22
+shapely>=2.0
+plotly>=5.22
+fastapi>=0.110
+uvicorn>=0.29
