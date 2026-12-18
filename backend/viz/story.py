@@ -14,7 +14,7 @@ is also decided here; the frontend just follows it.
 """
 from __future__ import annotations
 
-from .figures import BIVARIATE, data, fleet, n
+from .figures import BIVARIATE, data, fleet, forecast_numbers, n
 from . import theme as T
 
 
@@ -26,8 +26,8 @@ QUESTIONS = {
     "orbits": "How high above Earth are they?",
     "cable_map": "Where does the internet's backbone run?",
     "internet_split": "How many satellites provide internet?",
-    "traffic": "How much traffic goes by cable and how much by satellite?",
-    "pk_map": "Where are Pakistan's satellites now?",
+    "traffic": "Cable or satellite: which carries the traffic?",
+    "pk_map": "Where are Pakistan's satellites right now?",
     "pk_launches": "When did Pakistan launch its satellites?",
     "pk_overhead": "Whose satellites pass over Pakistan?",
     "nav": "Which navigation systems can Pakistan see?",
@@ -38,11 +38,13 @@ QUESTIONS = {
     "net_growth": "Is orbit filling up or clearing?",
     "reentry_heat": "How often do objects fall back?",
     "alumina_total": "How much alumina have re-entries left in the air?",
-    "alumina_year": "How much is added each year?",
+    "alumina_year": "What do re-entries leave in the air?",
     "starlink_share": "Whose satellites are burning up?",
     "forecast": "How many objects will be in orbit by 2041?",
     "capacity_gauge": "How does climate change affect safe space in orbit?",
     "tiles": "What would make launching safer?",
+    "then_now": "How fast has the number grown?",
+    "consequences": "Why does it matter?",
 }
 
 
@@ -83,79 +85,78 @@ def build_story() -> dict:
             al_total += r["al2o3_mid_t"]
     top10 = sum(e["debris_in_orbit"] for e in d["top_debris"]) / pop["Debris"] * 100
 
+    then_v = next(r["Payload"] for r in d["population"] if r["year"] == 2019)
+    fcn = forecast_numbers()
+
+    # At most three headline numbers per screen, so the charts, not the number cards, hold the eye.
     screens = [
         dict(id="global", title="Global satellites",
-             question="How many satellites are up there, what are they for, whose are they and where are they?",
-             insight="Most working satellites are for communications. How much of the world's internet actually goes through them?",
+             question="How many satellites are up there, and what are they for?",
+             insight="Most working satellites are for communications. Does the internet really travel through them?",
              chips=[dict(v=n(working), l="working satellites"), dict(v=f"{comms_pct:.0f}%", l="for communications"),
-                    dict(v=f"{leo_pct:.0f}%", l="in low Earth orbit"), dict(v=f"{since_2020:.0f}%", l="launched since 2020")],
+                    dict(v=f"×{pop['Payload'] / then_v:.1f}", l="more satellites in orbit than in 2019")],
              cards=[
-                 card("globe", "Every working satellite, moving live", "c1-6 r12", hero=True, kind="globe",
+                 card("globe", "Every working satellite, moving live", "c1-7 r12", hero=True, kind="globe",
                       tip=f"{n(working)} satellites from CelesTrak's active element sets, positioned with SGP4 and coloured by purpose. "
-                          "The clock runs in real time; the speed button can run it 60 times faster, and the status line then says it is simulated. "
-                          "Click a purpose here or on the purpose chart to show only those satellites. Drag to rotate, scroll to zoom.",
+                          "Pick a purpose above the globe, or a dot on the purpose chart, to show only those satellites. Drag to rotate, scroll to zoom.",
                       legend=[dict(label=p, colour=T.PURPOSE_COLOUR[p], count=purpose_n[p]) for p in T.PURPOSES]),
-                 card("sat_types", f"{comms_pct:.0f}% are for communications (worldwide)", "c7-12 r1",
-                      tip=f"All {n(working)} working satellites in orbit, every country and operator (CelesTrak active list, {d['as_of'][:10]}). "
-                          "CelesTrak has no purpose field, so purpose is assigned from each satellite's name; names that match no rule are 'Other or unknown'. "
-                          "Communications covers broadband constellations such as Starlink as well as TV, phone and data relay satellites. "
-                          "Navigation covers GPS (US), BeiDou (China), Galileo (EU) and GLONASS (Russia). Click a dot to filter the globe."),
-                 card("owners", f"The US leads; Pakistan has {O['pakistan']['v']}", "c7-12 r2",
-                      tip=f"Payloads in orbit by owner country (CelesTrak SATCAT), working or not. International organisations and companies registered "
-                          f"without a country are left out. Pakistan ranks {O['pakistan']['rank']}th of {O['countries']} countries. Log scale."),
+                 card("sat_types", f"{comms_pct:.0f}% are for communications", "c8-12 r1",
+                      tip=f"All {n(working)} working satellites, every country and operator (CelesTrak active list, {d['as_of'][:10]}). "
+                          "Purpose is assigned from each satellite's name; names that match no rule are 'Other or unknown'. Click a dot to filter the globe."),
+                 card("then_now", f"From {n(then_v)} in 2019 to {n(pop['Payload'])} today", "c8-12 r2",
+                      tip="Satellites (payloads, working or not) in orbit at the end of each year, CelesTrak SATCAT. Press play to watch the count grow."),
              ]),
         dict(id="internet", title="Internet: cables or satellites",
-             question="How much of the world's internet travels through satellites, and how much through cables?",
+             question="Does the world's internet travel through satellites or through cables?",
              insight="Cables do the heavy lifting; satellites reach the places cables cannot.",
              chips=[dict(v=n(d["cables"]["n"]), l="submarine cables"), dict(v="≈ 99%", l="of traffic by cable"),
-                    dict(v=n(constellations), l="internet constellation satellites"), dict(v=str(sum(1 for c in d["countries"] if c["landing_points"] > 0)), l="countries with a landing")],
+                    dict(v=n(constellations), l="internet satellites")],
              cards=[
-                 card("cable_map", "The internet runs along the sea floor", "c1-8 r12", hero=True,
-                      tip="Countries coloured by two things at once: share of people online (World Bank) and cable landing points (TeleGeography). Lines are submarine cables.",
+                 card("cable_map", f"{n(d['cables']['n'])} cables on the sea floor carry the internet", "c1-8 r12", hero=True,
+                      tip="Bright lines are submarine cables (TeleGeography). Countries are coloured by share of people online (World Bank) "
+                          "and cable landing points.",
                       bivariate=[[BIVARIATE[row][col] for col in range(3)] for row in (2, 1, 0)],
                       views=[dict(label="World", layout={"geo.lonaxis.range": [-180, 180], "geo.lataxis.range": [-56, 82]}, visible=[True, True, True, False, False]),
                              dict(label="Pakistan", layout={"geo.lonaxis.range": [32, 100], "geo.lataxis.range": [6, 40]}, visible=[True, True, True, True, True],
-                                  note=f"Pakistan: {len(pkc['landings'])} cable landing point ({', '.join(p['name'] for p in pkc['landings'])}), "
-                                       f"{len(pkc['names'])} cables, {pak['internet_pct']:.0f}% of people online")]),
-                 card("internet_split", f"{n(constellations)} in internet constellations, {n(groups['Starlink'])} of them Starlink", "c9-12 r1",
+                                  note=f"Pakistan: {len(pkc['names'])} cables land at {', '.join(p['name'] for p in pkc['landings'])}; "
+                                       f"{pak['internet_pct']:.0f}% of people online")]),
+                 card("traffic", "99 of every 100 bytes cross borders by cable", "c9-12 r1",
+                      tip="Share of international internet traffic carried by submarine cables and by satellites. UN News, 2026. Each square is 1%."),
+                 card("internet_split", f"{n(constellations)} internet satellites, {n(groups['Starlink'])} of them Starlink", "c9-12 r2",
                       tip=f"The {n(comms)} communications satellites split into broadband internet constellations ({n(constellations)}) "
-                          "and other communications satellites (TV, phone and data relay)."),
-                 card("traffic", "Cables carry about 99% of the traffic", "c9-12 r2",
-                      tip="Share of international internet traffic carried by submarine cables and by satellites. UN News, 2026."),
+                          "and other communications satellites (TV, phone and data relay). Many satellites, but about 1% of the traffic."),
              ]),
         dict(id="pakistan", title="Pakistan",
-             question="Which satellites does Pakistan rely on, and what has it put in orbit itself?",
-             insight="Pakistan relies on foreign navigation and thousands of foreign satellites overhead, while its own fleet is small but growing fast.",
-             chips=[dict(v=str(pk_active), l="confirmed working", pk=True), dict(v=str(len(ref)), l="launched since 1990", pk=True),
-                    dict(v=str(pk_recent), l="launched since 2025", pk=True), dict(v=n(fs["over_pk_track"]), l="satellites cross daily")],
+             question="What has Pakistan put in orbit, and where are its satellites now?",
+             insight="Pakistan's own fleet is small but growing fast, and it still relies on foreign navigation.",
+             chips=[dict(v=str(pk_active), l="confirmed working", pk=True), dict(v=str(pk_recent), l="launched since 2025", pk=True),
+                    dict(v=n(fs["over_pk_track"]), l="foreign satellites cross daily")],
              cards=[
-                 card("pk_map", "Pakistan's satellites, live", "c1-8 r1", hero=True, kind="pkmap",
-                      tip="Positions and the next 100 minutes of ground track for Pakistan's 7 satellites in CelesTrak's active list (SGP4), on the same clock "
-                          "as the globe. The status line says whether that clock is real time or sped up."),
-                 card("pk_launches", "From one satellite to a launch burst", "c9-12 r1",
+                 card("pk_map", f"Pakistan's {pk_active} working satellites, live", "c1-8 r12", hero=True, kind="pkmap",
+                      tip=f"Positions and the next 100 minutes of ground track for Pakistan's {pk_active} satellites in CelesTrak's active list (SGP4), "
+                          "on the same clock as the globe. The numbered list matches the numbered dots."),
+                 card("pk_launches", f"{len(ref)} launched, {pk_active} confirmed working", "c9-12 r1",
                       tip="Every Pakistani satellite by launch date. Working: in CelesTrak's active list. Not confirmed: launched but not yet in the catalogue "
-                          "(PRSC-HS1, PRSC-EO2) or outside Earth orbit (iCube-Qamar), so their state is unknown. Ended or inactive: re-entered, retired or reported inactive."),
-                 card("pk_overhead", f"About {sum(d['pk_overhead'].values()):.0f} at any moment, mostly Starlink", "c1-4 r2",
-                      tip="Average number of satellites with their ground point inside Pakistan at any moment, by operator."),
-                 card("nav", "All four systems are foreign", "c5-8 r2", kind="rings",
+                          "(PRSC-HS1, PRSC-EO2) or outside Earth orbit (iCube-Qamar). Ended or inactive: re-entered, retired or reported inactive."),
+                 card("nav", "All four navigation systems are foreign", "c9-12 r2", kind="rings",
                       tip="Average number of each system's satellites at least 10° above Islamabad over 24 hours (SGP4, 5 minute steps). A receiver needs four.",
                       rings=[dict(name=k, who=who, avg=d["nav"][k]["avg"], total=d["nav"][k]["total"])
-                             for k, who in [("GPS", "United States"), ("BeiDou", "China"), ("Galileo", "European Union"), ("GLONASS", "Russia")]]),
-                 card("pk_fleet", "Mostly Earth observation; 7 confirmed working", "c9-12 r2",
-                      tip="Every Pakistani satellite since 1990 by what it does. Working: in CelesTrak's active list. Not confirmed: not yet catalogued or "
-                          "outside Earth orbit, so their state is unknown. Ended or inactive: re-entered, retired or reported inactive. Hover a bar for the names."),
+                             for k, who in [("GPS", "United States"), ("BeiDou", "China"), ("Galileo", "EU"), ("GLONASS", "Russia")]]),
              ]),
         dict(id="crowding", title="Orbital crowding and debris", question="How crowded has orbit become, and how much of it is debris?",
-             insight="Satellites pack into a few narrow heights, a third of what is up there is debris, a handful of breakups made much of it, and every year adds more.",
+             insight="Satellites pack into a few narrow heights, a third of what is up there is debris, and every year adds more.",
              chips=[dict(v=n(pop["total"]), l="objects in orbit"), dict(v=n(pop["Debris"]), l="pieces of debris"),
-                    dict(v=f"{busiest}–{busiest + sb['bin_km']} km", l="most crowded band"), dict(v="+" + n(flows25["net"]), l="net objects in 2025")],
+                    dict(v="+" + n(flows25["net"]), l="net objects in 2025")],
              cards=[
-                 card("orbit_rings", "Satellites crowd into a few heights", "c1-6 r12", hero=True,
-                      tip="Satellites: each ring is a 25 km altitude band; brighter means more working satellites. Press play to watch the shells fill by launch year. "
-                          f"Debris: each ring is a 50 km band; brighter means more of the {n(pop['Debris'])} tracked pieces of debris (CelesTrak SATCAT).",
-                      views=[dict(label="Satellites", layout={"sliders[0].visible": True, "updatemenus[0].visible": True}, visible=[True, False]),
-                             dict(label="Debris", layout={"sliders[0].visible": False, "updatemenus[0].visible": False}, visible=[False, True],
-                                  note=f"Debris: {n(pop['Debris'])} tracked pieces, by height")]),
+                 card("orbit_rings", "Satellites crowd into a few heights", "c1-6 r12", hero=True, switch=True,
+                      tip="Each ring is an altitude band seen from above the pole; brighter means more objects. Satellites: 25 km bands of working satellites, "
+                          f"press play to watch them fill by launch year. Debris: 50 km bands of the {n(pop['Debris'])} tracked pieces (CelesTrak SATCAT).",
+                      views=[dict(label="Working satellites", colour=T.BLUE, layout={"sliders[0].visible": True, "updatemenus[0].visible": True,
+                                                                         "annotations[1].visible": True, "annotations[2].visible": False},
+                                  visible=[True, False, True, False]),
+                             dict(label="Debris", colour=T.TEAL, layout={"sliders[0].visible": False, "updatemenus[0].visible": False,
+                                                              "annotations[1].visible": False, "annotations[2].visible": True},
+                                  visible=[False, True, False, True])]),
                  card("object_types", "A third of everything up there is debris", "c7-12 r1",
                       tip="Everything tracked in orbit, by type. Payloads include satellites that no longer work."),
                  card("breakups", f"Ten breakups made {top10:.0f}% of today's debris", "c7-9 r2", tip="Area: fragments catalogued from each event. Colour: share still in orbit."),
@@ -163,34 +164,38 @@ def build_story() -> dict:
                       tip="Objects in orbit at the end of 2019, plus each year's launches minus re-entries, to today."),
              ]),
         dict(id="atmosphere", title="Atmosphere", question="What happens when satellites come back down?",
-             insight="Every re-entry leaves aluminium oxide high in the air: counted in re-entries, estimated in tonnes.",
-             chips=[dict(v=n(re25["total"]), l="re-entries in 2025"),
-                    dict(v=f"≈ {al25['al2o3_mid_t']:.0f} t", l=f"alumina in 2025 ({al25['al2o3_low_t']:.0f}–{al25['al2o3_high_t']:.0f} t)"),
-                    dict(v=f"{al25['starlink_reentries'] / al25['payload_reentries'] * 100:.0f}%", l="of payload re-entries Starlink")],
+             insight="Re-entries are counted; what they leave in the air is estimated.",
+             chips=[dict(v=n(re25["total"]), l="re-entries in 2025 · counted"),
+                    dict(v=f"{al25['starlink_reentries'] / al25['payload_reentries'] * 100:.0f}%", l="of satellite re-entries Starlink · counted"),
+                    dict(v=f"≈ {al25['al2o3_mid_t']:.0f} t", l=f"alumina in 2025 · estimate ({al25['al2o3_low_t']:.0f}–{al25['al2o3_high_t']:.0f} t)", est=True)],
              cards=[
-                 card("reentry_heat", "Re-entries surged after 2019", "c1-8 r1", hero=True,
-                      tip="Objects re-entering the atmosphere each year, by type (CelesTrak decay dates). 2026 runs to early December."),
-                 card("alumina_total", f"About {al_total:,.0f} tonnes of alumina since 2000", "c9-12 r1",
-                      tip="Running total of aluminium oxide from payload re-entries, with the low to high range. About 30 kg per 250 kg satellite (Ferreira et al. 2024)."),
-                 card("alumina_year", f"About {al25['al2o3_mid_t']:.0f} tonnes in 2025 alone", "c1-6 r2",
-                      tip="Central estimate with the low to high range from published factors. SATCAT has no mass, so this is an estimate."),
-                 card("starlink_share", "Starlink is now most of what burns up", "c7-12 r2", tip="Starlink's share of payload re-entries each year."),
+                 card("reentry_heat", "Re-entries surged after 2019", "c1-8 r12", hero=True, badge="Counted",
+                      tip="Objects re-entering the atmosphere each year, by type (CelesTrak decay dates). These are counts. 2026 runs to early December."),
+                 card("starlink_share", "Starlink is now most of what burns up", "c9-12 r1", badge="Counted",
+                      tip="Starlink's share of payload (satellite) re-entries each year, counted from CelesTrak decay dates."),
+                 card("alumina_year", f"About {al25['al2o3_mid_t']:.0f} t of alumina in 2025", "c9-12 r2", badge="Estimate",
+                      tip="Not measured. SATCAT has no mass, so tonnes are estimated from re-entry counts with published factors "
+                          f"(about 30 kg per 250 kg satellite, Ferreira et al. 2024). Since 2000 the central estimate adds up to about {al_total:,.0f} t."),
              ]),
         dict(id="future", title="The future", question="How safely can we keep launching?",
-             insight="Orbit could hold twice as many objects by 2041, in a sky that warming makes smaller.",
-             chips=[dict(v="≈ " + n(round(fc_last / 100) * 100), l="objects by 2041"), dict(v=f"×{fc_last / pop['total']:.1f}", l="today's count"),
-                    dict(v="50–66%", l="safe capacity lost by 2100")],
+             insight="Twice the objects by 2041, in a sky that warming makes smaller. The choices are ours.",
+             chips=[dict(v=n(fcn["today"]), l="objects in orbit today"), dict(v="?", l="objects by 2041 · forecast", reveal=f"≈ {n(round(fc_last / 100) * 100)}")],
              cards=[
-                 card("forecast", "About twice today's objects by 2041", "c1-8 r12", hero=True,
-                      tip="Holt's linear trend fitted to objects in orbit (best of six methods tested on 2017 to 2026), with its 95% prediction interval. Press play to draw it."),
-                 card("capacity_gauge", "Warming shrinks safe space", "c9-12 r1",
-                      tip="Loss of safe orbital capacity between 200 and 1,000 km by 2100 under high emissions (Parker and Linares, MIT 2025)."),
+                 card("forecast", "Today vs 2041", "c1-8 r12", hero=True, kind="forecast", badge="Forecast",
+                      tip="Holt's linear trend fitted to objects in orbit (best of six methods tested on 2017 to 2026), with its 95% prediction interval.",
+                      compare=dict(today=fcn["today"], future=round(fcn["future"] / 100) * 100, low=round(fcn["low"] / 1000) * 1000,
+                                   high=round(fcn["high"] / 1000) * 1000, year=fcn["year"])),
+                 card("consequences", "What that could mean", "c9-12 r1", kind="consequences", items=[
+                     dict(v=f"×{fc_last / pop['total']:.1f}", t="more objects to track and dodge", s="forecast for 2041"),
+                     dict(v="50–66%", t="less safe room in low orbit", s="by 2100 as warming thins the upper air (MIT 2025)"),
+                     dict(v=n(re25["total"]), t="re-entries in 2025 alone", s="each one adds to the upper atmosphere"),
+                 ]),
                  card("tiles", "Four steps for safer launching", "c9-12 r2", kind="tiles", tiles=[
-                     dict(title="Dispose at end of life", text="De-orbit within five years of mission end, not 25.", icon="M4 20h16M12 4v12M7 11l5 5 5-5"),
-                     dict(title="Remove the worst debris", text="A few large dead objects drive most collision risk.", icon="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),
-                     dict(title="Coordinate the shells", text="Share orbit data so constellations avoid the same heights.",
+                     dict(title="Dispose at end of life", text="De-orbit within 5 years, not 25.", icon="M4 20h16M12 4v12M7 11l5 5 5-5"),
+                     dict(title="Remove the worst debris", text="A few big dead objects drive most risk.", icon="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),
+                     dict(title="Coordinate the shells", text="Share orbit data, avoid the same heights.",
                           icon="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M12 12m-8 0a8 4 0 1 0 16 0a8 4 0 1 0 -16 0"),
-                     dict(title="Count the air too", text="Plan capacity for a thinner, re-entry polluted upper air.", icon="M3 9h12a3 3 0 1 0-3-3M3 14h16a3 3 0 1 1-3 3"),
+                     dict(title="Count the air too", text="Plan for a thinner, polluted upper air.", icon="M3 9h12a3 3 0 1 0-3-3M3 14h16a3 3 0 1 1-3 3"),
                  ]),
              ]),
     ]

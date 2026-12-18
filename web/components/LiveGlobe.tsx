@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { getJSON } from "@/lib/api";
-import { loadPlotly, PLOT_CONFIG } from "@/lib/plotly";
+import { loadPlotly, PLOT_CONFIG, release } from "@/lib/plotly";
 import type { Fleet } from "@/lib/types";
 import { themed, useTheme, type Theme } from "@/lib/theme";
 import { clock, clockLabel, ecef, fleetRecords, satellite, setSpeed, tick } from "./orbit";
@@ -29,24 +29,32 @@ export default function LiveGlobe({ colours, only }: { colours: Record<string, s
     Promise.all([loadPlotly(), getJSON<any>("figures/globe_base"), getJSON<Fleet>("fleet")]).then(([Plotly, base, F]) => {
       if (!alive || !node) return;
       const recs = fleetRecords(F);
+      // built once: which satellites belong to each purpose, and their hover text (rebuilding 17,000 strings every tick caused lag)
+      const byPurpose: number[][] = F.purposes.map(() => []);
+      const text: string[] = new Array(recs.length);
+      for (let i = 0; i < recs.length; i++) {
+        if (!recs[i]) continue;
+        byPurpose[F.pu[i]].push(i);
+        text[i] = `${F.name[i]} · ${F.purposes[F.pu[i]]} · ${F.alt[i].toLocaleString()} km`;
+      }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const looks: Partial<Record<Theme, any>> = {};
       const frame = () => {
         const look = (looks[themeRef.current] ??= themed(base, themeRef.current));
         const date = tick(), gm = satellite.gstime(date);
-        const pts = F.purposes.map(() => ({ x: [] as number[], y: [] as number[], z: [] as number[], t: [] as string[] }));
-        for (let i = 0; i < recs.length; i++) {
-          const r = recs[i];
-          if (!r) continue;
-          const e = ecef(r, date, gm);
-          if (!e) continue;
-          const o = pts[F.pu[i]];
-          o.x.push(e.x); o.y.push(e.y); o.z.push(e.z); o.t.push(`${F.name[i]} · ${F.purposes[F.pu[i]]} · ${F.alt[i].toLocaleString()} km`);
-        }
         const sel = onlyRef.current;
-        const sats = pts.map((o, k) => ({ type: "scatter3d", mode: "markers", x: o.x, y: o.y, z: o.z, text: o.t, hovertemplate: "%{text}<extra></extra>",
-          visible: !sel || sel === F.purposes[k],
-          marker: { size: sel ? 2.6 : k === 0 ? 1.5 : 2.2, color: colours[F.purposes[k]], opacity: 0.95 } }));
+        // only the purposes on show are propagated, so a filtered globe is also a faster one
+        const sats = F.purposes.map((p, k) => {
+          const o = { x: [] as number[], y: [] as number[], z: [] as number[], t: [] as string[] };
+          const on = !sel || sel === p;
+          if (on) for (const i of byPurpose[k]) {
+            const e = ecef(recs[i]!, date, gm);
+            if (!e) continue;
+            o.x.push(e.x); o.y.push(e.y); o.z.push(e.z); o.t.push(text[i]);
+          }
+          return { type: "scatter3d", mode: "markers", x: o.x, y: o.y, z: o.z, text: o.t, hovertemplate: "%{text}<extra></extra>", visible: on,
+            marker: { size: sel ? 3.2 : k === 0 ? 1.6 : 2.4, color: colours[p], opacity: 0.95 } };
+        });
         const r = farRef.current ? 45000 : 9400, ax = { visible: false, range: [-r, r] };
         const layout = { ...look.layout, scene: { ...look.layout.scene, xaxis: ax, yaxis: ax, zaxis: ax } };
         Plotly.react(node, [...look.data, ...sats], layout, PLOT_CONFIG);
@@ -54,12 +62,16 @@ export default function LiveGlobe({ colours, only }: { colours: Record<string, s
       };
       redraw.current = frame;
       frame();
-      timer = setInterval(() => { if (!document.hidden) frame(); }, 600);
+      // while the audience drags or zooms the globe, hold the satellites still so the camera moves smoothly
+      let dragging = 0;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (node as any).on?.("plotly_relayouting", () => { dragging = performance.now(); });
+      timer = setInterval(() => { if (!document.hidden && performance.now() - dragging > 500) frame(); }, 1500);
     }).catch((e) => alive && setStatus(`Could not load the globe: ${e?.message || e}`));
     return () => {
       alive = false;
       if (timer) clearInterval(timer);
-      loadPlotly().then((Plotly) => node && Plotly.purge(node));
+      release(node);
     };
   }, [colours]);
 

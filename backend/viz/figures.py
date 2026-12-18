@@ -73,9 +73,10 @@ def globe_base() -> go.Figure:
     coast = go.Scatter3d(mode="lines", **line(d["geo"]["coast"], 6380), line=dict(color="#3E6FA8", width=1.6), hoverinfo="skip")
     pak = go.Scatter3d(mode="lines", **line(d["geo"]["pakistan"], 6392), line=dict(color=T.PAKISTAN, width=5), hoverinfo="skip")
     ax = dict(visible=False, range=[-9400, 9400])
+    # camera a little closer than before, so the Earth fills its (now larger) card; centred near Pakistan
     return fig([earth, coast, pak], margin=dict(l=0, r=0, t=0, b=0), uirevision="globe",
                scene=dict(xaxis=ax, yaxis=ax, zaxis=ax, aspectmode="cube", bgcolor="rgba(0,0,0,0)",
-                          camera=dict(eye=dict(x=0.78, y=0.92, z=0.4)), uirevision="globe"))
+                          camera=dict(eye=dict(x=0.5, y=0.9, z=0.42)), uirevision="globe"))
 
 
 def lollipop(labels, vals, colours, xtitle: str, ytitle: str, log: bool = False, unit: str = "working satellites", texts=None) -> go.Figure:
@@ -116,6 +117,42 @@ def owners() -> go.Figure:
     labels = [l.replace(" (incl. former USSR)", " (incl. USSR)") for l in labels]
     return lollipop(labels, [r["v"] for r in rows], [T.BLUE] * (len(rows) - 1) + [T.PAKISTAN],
                     "Payloads in orbit, working or not (log scale)", "Owner country", log=True, unit="payloads in orbit")
+
+
+def then_now() -> go.Figure:
+    """Then vs now: satellites (payloads, working or not) in orbit each year since 1990. Press play to watch the count grow;
+    the 2019 bar and today's bar are labelled so the jump reads at a glance."""
+    pop = [r for r in data()["population"] if r["year"] >= 1990]
+    yrs, vals = [r["year"] for r in pop], [r["Payload"] for r in pop]
+    then_y = 2019
+    then_v, now_v = vals[yrs.index(then_y)], vals[-1]
+    top = now_v * 1.22
+
+    def colours(upto: int):
+        return [T.ACCENT if y in (then_y, upto) else T.rgba(T.BLUE, 0.55 if y < 2020 else 0.9) for y in yrs]
+
+    def notes(upto: int):
+        k = yrs.index(upto)
+        out = []
+        if upto > then_y:
+            out.append(dict(x=then_y, y=then_v, text=f"<b>2019</b><br>{n(then_v)}", showarrow=False, yanchor="bottom", yshift=4,
+                            font=dict(size=13, color=T.INK)))
+        label = f"<b>{'Today' if upto == yrs[-1] else upto}</b><br>{n(vals[k])}"
+        if upto == yrs[-1]:
+            label += f"  <span style='color:{T.ACCENT}'>×{now_v / then_v:.1f}</span>"
+        out.append(dict(x=upto, y=vals[k], text=label, showarrow=False, yanchor="bottom", yshift=4, xanchor="right" if upto > 2015 else "center",
+                        font=dict(size=13, color=T.INK)))
+        return out
+
+    def bars(upto: int):
+        return [go.Bar(x=yrs, y=[v if y <= upto else None for y, v in zip(yrs, vals)], marker=dict(color=colours(upto), cornerradius=2),
+                       hovertemplate="%{x}: %{y:,} satellites in orbit<extra></extra>")]
+
+    return fig(bars(yrs[-1]), frames=[go.Frame(name=str(y), data=bars(y), layout=dict(annotations=notes(y))) for y in yrs],
+               bargap=0.18, margin=dict(l=8, r=8, t=8, b=56), annotations=notes(yrs[-1]),
+               xaxis=dict(range=[1989.4, yrs[-1] + 0.6], dtick=5, showgrid=False, title=dict(text="Year")),
+               yaxis=dict(range=[0, top], tickformat="~s", title=dict(text="Satellites in orbit")),
+               **T.player(160, yrs, "Year "))
 
 
 def orbits() -> go.Figure:
@@ -195,10 +232,10 @@ def cable_map() -> go.Figure:
         scale += [[k / 9, col], [(k + 1) / 9, col]]
     return fig([
         go.Choropleth(locationmode="ISO-3", locations=[r["iso3"] for r in c], z=[i_cls(r["internet_pct"]) * 3 + l_cls(r["landing_points"]) for r in c],
-                      zmin=0, zmax=9, colorscale=scale, showscale=False, marker=dict(line=dict(color=T.BG, width=0.4)),
+                      zmin=0, zmax=9, colorscale=scale, showscale=False, marker=dict(line=dict(color=T.BG, width=0.4), opacity=0.7),
                       text=[f"<b>{r['country']}</b><br>{r['internet_pct']:.1f}% online<br>{r['landing_points']} cable landing points" for r in c],
                       hovertemplate="%{text}<extra></extra>"),
-        go.Scattergeo(mode="lines", lon=d["cables"]["lon"], lat=d["cables"]["lat"], line=dict(color=T.rgba(T.ACCENT, 0.45), width=0.7), hoverinfo="skip"),
+        go.Scattergeo(mode="lines", lon=d["cables"]["lon"], lat=d["cables"]["lat"], line=dict(color=T.rgba(T.ACCENT, 0.85), width=1.1), hoverinfo="skip"),  # the cables are the story: bright, on top of the countries
         go.Scattergeo(mode="lines", lon=d["geo"]["pakistan"]["lon"], lat=d["geo"]["pakistan"]["lat"], line=dict(color=T.PAKISTAN, width=2), hoverinfo="skip"),
         # Pakistan view only (the World / Pakistan switch turns these on): the cables that land in Pakistan, and where they land
         go.Scattergeo(mode="lines", lon=d["pk_cables"]["lon"], lat=d["pk_cables"]["lat"], line=dict(color=T.ACCENT, width=2.2), hoverinfo="skip", visible=False),
@@ -219,17 +256,31 @@ def internet_split() -> go.Figure:
 
 
 def traffic() -> go.Figure:
-    """International traffic: one 100% bar, submarine cables against satellites (UN News, 2026)."""
+    """International traffic as 100 squares: 99 go by submarine cable, 1 by satellite (UN News, 2026).
+    Counting squares makes "99%" concrete in a way a nearly full bar does not."""
+    cab_x, cab_y, sat_x, sat_y = [], [], [], []
+    for k in range(100):
+        col, row = k % 10, 9 - k // 10          # filled left to right, top to bottom; the last square is the satellite one
+        (sat_x if k == 99 else cab_x).append(col)
+        (sat_y if k == 99 else cab_y).append(row)
+    sq = dict(symbol="square", size=17, line=dict(width=0))
     return fig([
-        go.Bar(orientation="h", y=[""], x=[99], name="Submarine cables", marker=dict(color=T.ACCENT), text=["Submarine cables ≈ 99%"],
-               textposition="inside", insidetextanchor="start", textfont=dict(color="#07202A", size=14),
-               hovertemplate="Submarine cables: about 99%<extra>UN News, 2026</extra>"),
-        go.Bar(orientation="h", y=[""], x=[1], name="Satellites", marker=dict(color=T.ORANGE),
-               hovertemplate="Satellites and other links: about 1%<extra>UN News, 2026</extra>"),
-    ], barmode="stack", bargap=0.84, margin=dict(l=16, r=24, t=8, b=24),
-        xaxis=dict(range=[0, 100], ticksuffix="%", dtick=25, showgrid=False, title=dict(text="Share of international internet traffic")), yaxis=dict(visible=False),
-        annotations=[dict(x=100, y=0.5, yref="paper", xanchor="right", yanchor="bottom", yshift=80, text="Satellites ≈ 1% ▾",
-                          showarrow=False, font=dict(size=12, color=T.ORANGE))])
+        go.Scatter(x=cab_x, y=cab_y, mode="markers", marker=dict(color=T.ACCENT, **sq), name="Submarine cables",
+                   hovertemplate="Submarine cables: about 99 of every 100<extra>UN News, 2026</extra>"),
+        go.Scatter(x=sat_x, y=sat_y, mode="markers", marker=dict(color=T.ORANGE, **dict(sq, size=19), ), name="Satellites",
+                   hovertemplate="Satellites and other links: about 1 of every 100<extra>UN News, 2026</extra>"),
+    ], margin=dict(l=4, r=4, t=4, b=4),
+        xaxis=dict(visible=False, range=[-0.7, 23], fixedrange=True), yaxis=dict(visible=False, range=[-0.8, 9.8], fixedrange=True),
+        annotations=[
+            dict(x=10.6, y=9.4, xanchor="left", yanchor="top", align="left", showarrow=False, font=dict(size=13, color=T.INK2),
+                 text=f"<span style='font-size:30px;color:{T.ACCENT}'><b>99</b></span><br><b style='color:{T.INK}'>by submarine cable</b>"
+                      "<br>Huge capacity, fixed routes<br>along the sea floor"),
+            dict(x=10.6, y=3.2, xanchor="left", yanchor="top", align="left", showarrow=False, font=dict(size=13, color=T.INK2),
+                 text=f"<span style='font-size:30px;color:{T.ORANGE}'><b>1</b></span><br><b style='color:{T.INK}'>by satellite</b>"
+                      "<br>Reaches ships, planes and<br>places cables cannot"),
+            dict(x=9.4, y=0, ax=10.5, ay=0.4, axref="x", ayref="y", xref="x", yref="y", showarrow=True, arrowhead=0, arrowcolor=T.ORANGE,
+                 arrowwidth=1.4, text=""),
+        ])
 
 
 def landings() -> go.Figure:
@@ -256,12 +307,17 @@ def landings() -> go.Figure:
 # ============================================================ 3 PAKISTAN
 
 def pk_map_base() -> go.Figure:
+    """World map centred on Pakistan, with Pakistan filled and named so it reads from the back of a room."""
     d = data()
-    return fig([go.Scattergeo(mode="lines", lon=d["geo"]["pakistan"]["lon"], lat=d["geo"]["pakistan"]["lat"], fill="toself",
-                              fillcolor=T.rgba(T.PAKISTAN, 0.18), line=dict(color=T.PAKISTAN, width=2), hoverinfo="skip")],
+    lon, lat = d["geo"]["pakistan"]["lon"], d["geo"]["pakistan"]["lat"]
+    return fig([go.Scattergeo(mode="lines", lon=lon, lat=lat, fill="toself",
+                              fillcolor=T.rgba(T.PAKISTAN, 0.42), line=dict(color=T.PAKISTAN, width=3), hoverinfo="skip"),
+                go.Scattergeo(mode="text", lon=[69.5], lat=[19.0], text=["<b>PAKISTAN</b>"], textfont=dict(color=T.PAKISTAN, size=14),
+                              hoverinfo="skip")],
                margin=dict(l=0, r=0, t=0, b=0), uirevision="pk",
-               geo=dict(T.GEO_DARK, projection=dict(type="natural earth", rotation=dict(lon=40)), showcoastlines=True, coastlinecolor="#2A3C5C",
-                        showcountries=True, countrycolor=T.LINE, lataxis=dict(range=[-60, 78])))
+               geo=dict(T.GEO_DARK, projection=dict(type="natural earth", rotation=dict(lon=68)), showcoastlines=True, coastlinecolor="#2A3C5C",
+                        # the whole world, so all seven satellites stay in view; the poles are kept for the sun-synchronous orbits
+                        showcountries=True, countrycolor=T.LINE, lataxis=dict(range=[-82, 84])))
 
 
 def _pk_ref() -> list[dict]:
@@ -360,15 +416,48 @@ def orbit_rings() -> go.Figure:
                          customdata=[[r["low"], r["low"] + 50, r["n"]] for r in ds],
                          hovertemplate="%{customdata[0]}–%{customdata[1]} km<br>%{customdata[2]:,} pieces of debris<extra></extra>")
     years = [f["year"] for f in sb["frames"]]
-    return fig(ring(sb["frames"][-1]) + [debris], frames=[go.Frame(name=str(f["year"]), data=ring(f)) for f in sb["frames"]],
+    sat_hl = crowded_band(bins, totals(sb["frames"][-1]), sb["bin_km"])
+    deb_hl = crowded_band([r["low"] for r in ds], [r["n"] for r in ds], 50)
+    hl = _band_marks(sat_hl, "working satellites", T.ACCENT, True) + _band_marks(deb_hl, "pieces of debris", "#6FE3C8", False)
+    return fig(ring(sb["frames"][-1]) + [debris] + hl,
+               frames=[go.Frame(name=str(f["year"]), data=ring(f), traces=[0]) for f in sb["frames"]],
                margin=dict(l=8, r=8, t=8, b=64),
                polar=dict(bgcolor="rgba(0,0,0,0)", hole=0.32,
                           radialaxis=dict(range=[150, 1300], tickvals=[400, 550, 800, 1200], ticktext=["400 km", "550 km", "800 km", "1,200 km altitude"],
                                           tickfont=dict(size=10, color=T.INK3),
                                           gridcolor="#16243D", linecolor="rgba(0,0,0,0)", angle=90, tickangle=90),
                           angularaxis=dict(visible=False)),
-               annotations=[dict(text="Earth", x=0.5, y=0.56, xref="paper", yref="paper", showarrow=False, font=dict(size=12, color=T.INK3))],
+               annotations=[dict(text="Earth", x=0.5, y=0.56, xref="paper", yref="paper", showarrow=False, font=dict(size=12, color=T.INK3)),
+                            _band_note(sat_hl, "working satellites", T.ACCENT, True), _band_note(deb_hl, "pieces of debris", "#6FE3C8", False)],
                **T.player(320, years, "Launched by "))
+
+
+def crowded_band(lows: list, counts: list, width: int) -> dict:
+    """The busiest band, widened to its neighbours while they hold at least half as many: the heights the audience should look at."""
+    k = counts.index(max(counts))
+    a = b = k
+    while a > 0 and counts[a - 1] >= counts[k] / 2:
+        a -= 1
+    while b < len(counts) - 1 and counts[b + 1] >= counts[k] / 2:
+        b += 1
+    v = sum(counts[a:b + 1])
+    return dict(low=lows[a], high=lows[b] + width, n=v, share=v / sum(counts))
+
+
+def _band_marks(band: dict, unit: str, colour: str, visible: bool) -> list:
+    """Two bright circles around the crowded band, and a label beside it (one trace each, so the Satellites / Debris switch can show them)."""
+    th = list(range(0, 361, 3))
+    edge = go.Scatterpolar(r=[band["low"]] * len(th) + [None] + [band["high"]] * len(th), theta=th + [None] + th, mode="lines",
+                           line=dict(color=colour, width=2, dash="dot"), hoverinfo="skip", visible=visible)
+    return [edge]
+
+
+def _band_note(band: dict, unit: str, colour: str, visible: bool) -> dict:
+    """The label for the crowded band, in the chart's top-left corner, clear of the rings and the altitude labels."""
+    return dict(x=0, y=1, xref="paper", yref="paper", xanchor="left", yanchor="top", align="left", showarrow=False, visible=visible,
+                text=f"<span style='color:{colour}'>┅</span> <b>Most crowded: {band['low']}–{band['high']} km</b>"
+                     f"<br>{n(band['n'])} {unit}, {band['share'] * 100:.0f}% of all",
+                font=dict(size=14, color=T.INK), bgcolor=T.rgba(T.BG, 0.8), bordercolor=colour, borderwidth=1, borderpad=6)
 
 
 def object_types() -> go.Figure:
@@ -400,17 +489,24 @@ def net_growth() -> go.Figure:
 # ============================================================ 5 ATMOSPHERE
 
 def reentry_heat() -> go.Figure:
+    """Counted re-entries each year by object type (CelesTrak decay dates), stacked, in the same type colours as the crowding page.
+    These are counts, not estimates. 2026 is part of a year, so it is drawn lighter."""
     re_ = [r for r in data()["reentries"] if r["year"] >= 1990]
     types = ["Payload", "Rocket body", "Debris", "Unknown"]
-    return fig([go.Heatmap(x=[r["year"] for r in re_], y=types, z=[[r[t] for r in re_] for t in types], xgap=2, ygap=3, colorscale=T.SEQUENTIAL,
-                           colorbar=dict(thickness=8, len=0.8, outlinewidth=0, tickfont=dict(size=10, color=T.INK3),
-                                         title=dict(text="re-entries", font=dict(size=10, color=T.INK3))),
-                           hovertemplate="%{y}, %{x}: %{z:,} re-entries<extra></extra>")],
-               margin=dict(l=8, r=0, t=4, b=0), xaxis=dict(dtick=5, showgrid=False, title=dict(text="Year")),
-               yaxis=dict(autorange="reversed", showgrid=False, title=dict(text="Object type")),
+    last = re_[-1]["year"]
+    tr = [go.Bar(x=[r["year"] for r in re_], y=[r[t] for r in re_], name=t,
+                 marker=dict(color=T.TYPE_COLOUR[t], opacity=[0.45 if r["year"] == last else 1 for r in re_], line=dict(width=0)),
+                 hovertemplate=f"{t}, %{{x}}: %{{y:,}} re-entries<extra>counted</extra>") for t in types]
+    y25 = next(r for r in re_ if r["year"] == 2025)
+    top = max(r["total"] for r in re_) * 1.18
+    return fig(tr, barmode="stack", bargap=0.2, showlegend=True, legend=dict(traceorder="normal"), margin=dict(l=8, r=8, t=30, b=0),
+               xaxis=dict(dtick=5, showgrid=False, title=dict(text="Year")),
+               yaxis=dict(range=[0, top], tickformat="~s", title=dict(text="Objects re-entering per year (counted)")),
                shapes=[dict(type="line", x0=2018.5, x1=2018.5, yref="paper", y0=0, y1=1, line=dict(color=T.ACCENT, width=1.2, dash="dot"))],
-               annotations=[dict(x=2018.5, y=1, yref="paper", text="Starlink era ▸", showarrow=False, xanchor="right", yanchor="top", xshift=-4,
-                                 font=dict(size=11, color=T.ACCENT), bgcolor="rgba(7,13,26,.8)")])
+               annotations=[dict(x=2018.5, y=0.97, yref="paper", text="Starlink era ▸", showarrow=False, xanchor="right", yanchor="top", xshift=-4,
+                                 font=dict(size=12, color=T.ACCENT)),
+                            dict(x=2025, y=y25["total"], text=f"<b>{n(y25['total'])}</b> in 2025", showarrow=True, arrowhead=0, arrowcolor=T.INK3,
+                                 ax=0, ay=-110, font=dict(size=14, color=T.INK), bgcolor=T.rgba(T.BG, 0.75))])
 
 
 def _band(x, lo, hi, colour) -> go.Scatter:
@@ -442,11 +538,14 @@ def alumina_year() -> go.Figure:
     al = data()["al2o3"]
     x = [r["year"] for r in al]
     return fig([_band(x, [r["al2o3_low_t"] for r in al], [r["al2o3_high_t"] for r in al], T.ORANGE),
-                go.Scatter(x=x, y=[r["al2o3_mid_t"] for r in al], mode="lines", line=dict(color=T.ORANGE, width=2.4, shape="spline"),
-                           customdata=[[r["al2o3_low_t"], r["al2o3_high_t"]] for r in al],
-                           hovertemplate="%{x}: %{y:.0f} t (%{customdata[0]:.0f}–%{customdata[1]:.0f})<extra></extra>")],
-               margin=dict(l=8, r=8, t=8, b=0), hovermode="x", xaxis=dict(dtick=5, showgrid=False, title=dict(text="Year")),
-               yaxis=dict(rangemode="tozero", title=dict(text="Tonnes per year")))
+                go.Scatter(x=x, y=[r["al2o3_mid_t"] for r in al], mode="lines", line=dict(color=T.ORANGE, width=2.4, shape="spline", dash="dash"),
+                           customdata=[[r["al2o3_low_t"], r["al2o3_high_t"]] for r in al], name="Central estimate",
+                           hovertemplate="%{x}: about %{y:.0f} t (range %{customdata[0]:.0f}–%{customdata[1]:.0f})<extra>estimate</extra>")],
+               margin=dict(l=8, r=8, t=8, b=0), hovermode="x", xaxis=dict(range=[2000, x[-1]], dtick=5, showgrid=False, title=dict(text="Year")),
+               yaxis=dict(rangemode="tozero", title=dict(text="Estimated tonnes per year")),
+               annotations=[dict(x=0.02, y=0.98, xref="paper", yref="paper", xanchor="left", yanchor="top", align="left", showarrow=False,
+                                 text="ESTIMATE, not a measurement<br><span style='font-size:11px'>dashed line: central value · band: low to high</span>",
+                                 font=dict(size=12, color=T.ORANGE), bgcolor=T.rgba(T.BG, 0.7))])
 
 
 def starlink_share() -> go.Figure:
@@ -463,26 +562,42 @@ def starlink_share() -> go.Figure:
 # ============================================================ 6 FUTURE
 
 def forecast() -> go.Figure:
+    """Observed objects in orbit, then the Holt forecast to 2041 with its 95% range.
+    The figure opens at today (forecast hidden); the card's Reveal button plays the frames, which draw the forecast year by year."""
     fc = data()["forecast"]
     half = len(fc["band_x"]) // 2
     upper_x, upper_y = fc["band_x"][:half], fc["band_y"][:half]
     lower_x, lower_y = fc["band_x"][half:], fc["band_y"][half:]
+    today_x, today_y = fc["obs_x"][-1], fc["obs_y"][-1]
 
     def traces(k: int):
-        return [go.Scatter(x=fc["obs_x"], y=fc["obs_y"], mode="lines", line=dict(color=T.INK, width=2.2), name="Observed",
+        return [go.Scatter(x=fc["obs_x"], y=fc["obs_y"], mode="lines", line=dict(color=T.INK, width=2.6), name="Observed",
                            hovertemplate="%{x}: %{y:,}<extra>observed</extra>"),
                 go.Scatter(x=upper_x[:k] + lower_x[half - k:], y=upper_y[:k] + lower_y[half - k:], mode="lines", fill="toself",
                            fillcolor=T.rgba(T.ACCENT, 0.16), line=dict(width=0), name="95% range", hoverinfo="skip"),
-                go.Scatter(x=fc["x"][:k], y=fc["y"][:k], mode="lines", line=dict(color=T.ACCENT, width=2.6), name="Forecast",
+                go.Scatter(x=fc["x"][:k], y=fc["y"][:k], mode="lines", line=dict(color=T.ACCENT, width=3, dash="dash"), name="Forecast",
                            hovertemplate="%{x}: %{y:,}<extra>forecast</extra>")]
 
     last = fc["y"][-1]
-    return fig(traces(len(fc["x"])), frames=[go.Frame(name=str(x), data=traces(k + 1)) for k, x in enumerate(fc["x"])],
-               showlegend=True, margin=dict(l=0, r=56, t=28, b=56), hovermode="x unified", xaxis=dict(range=[1990, 2041.5], showgrid=False, title=dict(text="Year")),
-               yaxis=dict(range=[0, max(fc["band_y"]) * 1.05], title=dict(text="Objects in orbit")),
-               annotations=[dict(x=2041, y=last, text=n(round(last / 100) * 100), showarrow=False, xanchor="left", xshift=6,
-                                 font=dict(color=T.ACCENT, size=12))],
-               **T.player(180, fc["x"], "Year "))
+    today = dict(x=today_x, y=today_y, text=f"<b>Today</b><br>{n(today_y)}", showarrow=True, arrowhead=0, arrowcolor=T.INK3, ax=-46, ay=-46,
+                 font=dict(size=14, color=T.INK), align="right")
+    future = dict(x=fc["x"][-1], y=last, text=f"<b>2041</b><br>≈ {n(round(last / 100) * 100)}", showarrow=False, xanchor="left", xshift=8,
+                  font=dict(size=14, color=T.ACCENT), align="left")
+    frames = [go.Frame(name=str(x), data=traces(k + 1), layout=dict(annotations=[today] + ([future] if k == len(fc["x"]) - 1 else [])))
+              for k, x in enumerate(fc["x"])]
+    return fig(traces(1), frames=frames,
+               showlegend=True, margin=dict(l=0, r=84, t=28, b=0), hovermode="x unified",
+               xaxis=dict(range=[1990, 2041.5], showgrid=False, title=dict(text="Year")),
+               yaxis=dict(range=[0, max(fc["band_y"]) * 1.05], tickformat="~s", title=dict(text="Objects in orbit")),
+               shapes=[dict(type="line", x0=today_x, x1=today_x, yref="paper", y0=0, y1=1, line=dict(color=T.INK3, width=1, dash="dot"))],
+               annotations=[today])
+
+
+def forecast_numbers() -> dict:
+    """The numbers the Reveal panel shows next to the forecast: today, 2041 and the 95% range in 2041."""
+    fc = data()["forecast"]
+    half = len(fc["band_x"]) // 2
+    return dict(today=fc["obs_y"][-1], future=fc["y"][-1], high=fc["band_y"][half - 1], low=fc["band_y"][half], year=fc["x"][-1])
 
 
 def capacity_gauge() -> go.Figure:
@@ -511,7 +626,7 @@ def breakups() -> go.Figure:
 
 
 FIGURES = {f.__name__: f for f in [
-    globe_base, sat_types, owners,
+    globe_base, sat_types, owners, then_now,
     cable_map, internet_split, traffic,
     pk_map_base, pk_launches, pk_fleet, pk_overhead,
     orbit_rings, object_types, net_growth,
