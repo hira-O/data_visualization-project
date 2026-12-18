@@ -192,7 +192,7 @@ def build_story() -> dict:
                  ]),
                  card("tiles", "Four steps for safer launching", "c9-12 r2", kind="tiles", tiles=[
                      dict(title="Dispose at end of life", text="De-orbit within 5 years, not 25.", icon="M4 20h16M12 4v12M7 11l5 5 5-5"),
-                     dict(title="Remove the worst debris", text="A few big dead objects drive most risk.", icon="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),
+                     dict(title="Remove the worst debris", text="Big dead objects drive most risk.", icon="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),
                      dict(title="Coordinate the shells", text="Share orbit data, avoid the same heights.",
                           icon="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M12 12m-8 0a8 4 0 1 0 16 0a8 4 0 1 0 -16 0"),
                      dict(title="Count the air too", text="Plan for a thinner, polluted upper air.", icon="M3 9h12a3 3 0 1 0-3-3M3 14h16a3 3 0 1 1-3 3"),
