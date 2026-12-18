@@ -108,12 +108,14 @@ color:var(--ink2);font:400 12px/1.45 Inter,sans-serif;z-index:30;text-align:left
 .ring svg{width:100%;max-width:170px;height:auto;display:block;margin:0 auto}
 .ring b{display:block;font-size:15px;margin-top:10px}
 .ring span{font-size:12.5px;color:var(--ink3)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;height:100%}
-.tile{background:var(--sub);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center}
+/* four steps as four compact rows, so they fit on short laptop screens too */
+.tiles{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:6px;height:100%}
+.tile{background:var(--sub);border:1px solid var(--line);border-radius:10px;padding:0 12px;display:flex;gap:12px;align-items:center;min-height:0;overflow:hidden}
 .c1-12 .tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr}
-.tile svg{flex:none;width:28px;height:28px;stroke:var(--acc);fill:none;stroke-width:1.7}
-.tile b{display:block;font-size:13.5px;margin-bottom:2px}
-.tile span{font-size:12.5px;color:var(--ink2)}
+.tile svg{flex:none;width:22px;height:22px;stroke:var(--acc);fill:none;stroke-width:1.7}
+.tile div{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{font-size:13.5px;margin-right:8px}
+.tile span{font-size:12.5px;color:var(--ink3)}
 /* Pakistan: the numbered list under the live map */
 .plot.pk-plot{bottom:64px}
 .pk-plot~.status{bottom:76px}
@@ -138,12 +140,13 @@ font:600 16px 'Space Grotesk',Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 6
 .vs-row.fut .num{color:var(--acc)}.vs-row.fut i{background:var(--acc)}
 .vs p{margin:2px 0 0;font-size:13px;color:var(--ink2)}.vs p b{color:var(--ink)}
 .vs .tb{justify-self:start}
-.cons{list-style:none;margin:0;padding:0;height:100%;display:grid;grid-template-rows:repeat(3,1fr);gap:8px}
-.cons li{display:flex;align-items:center;gap:14px;padding:6px 12px;border-radius:12px;background:var(--sub);border:1px solid var(--line)}
-.cons .num{flex:none;width:96px;font-size:24px;font-weight:600;color:var(--ink)}
+/* three consequences side by side: big number on top, one line under it, centred */
+.cons{list-style:none;margin:0;padding:0;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cons li{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;padding:8px 10px;border-radius:12px;background:var(--sub);border:1px solid var(--line);min-height:0;overflow:hidden}
+.cons .num{font-size:clamp(22px,2vw,30px);font-weight:600;color:var(--ink);line-height:1.1}
 .cons li:first-child .num{color:var(--acc)}.cons li:nth-child(2) .num{color:#F08A4B}
-.cons span{display:block;font-size:14px;font-weight:500}
-.cons small{display:block;font-size:12px;color:var(--ink3)}
+.cons span{display:block;font-size:13.5px;font-weight:500;line-height:1.3}
+.cons small{display:block;font-size:11.5px;color:var(--ink3);margin-top:3px;line-height:1.3}
 .biv{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;gap:8px;align-items:flex-end;font-size:11px;color:var(--ink2)}
 .biv-y{writing-mode:vertical-rl;transform:rotate(180deg)}
 .biv-grid{display:grid;grid-template-columns:repeat(3,16px);grid-template-rows:repeat(3,16px);gap:2px}
