@@ -166,8 +166,8 @@ def build_story() -> dict:
         dict(id="atmosphere", title="Atmosphere", question="What happens when satellites come back down?",
              insight="Re-entries are counted; what they leave in the air is estimated.",
              chips=[dict(v=n(re25["total"]), l="re-entries in 2025 · counted"),
-                    dict(v=f"{al25['starlink_reentries'] / al25['payload_reentries'] * 100:.0f}%", l="of satellite re-entries Starlink · counted"),
-                    dict(v=f"≈ {al25['al2o3_mid_t']:.0f} t", l=f"alumina in 2025 · estimate ({al25['al2o3_low_t']:.0f}–{al25['al2o3_high_t']:.0f} t)", est=True)],
+                    dict(v=f"{al25['starlink_reentries'] / al25['payload_reentries'] * 100:.0f}%", l="of satellite re-entries are Starlink"),
+                    dict(v=f"≈ {al25['al2o3_mid_t']:.0f} t", l="alumina in 2025 · estimate", est=True)],
              cards=[
                  card("reentry_heat", "Re-entries surged after 2019", "c1-8 r12", hero=True, badge="Counted",
                       tip="Objects re-entering the atmosphere each year, by type (CelesTrak decay dates). These are counts. 2026 runs to early December."),
