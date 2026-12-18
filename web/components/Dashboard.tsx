@@ -129,7 +129,7 @@ export default function Dashboard() {
         </button>
       </header>
 
-      <main className="screen" key={s.id}>
+      <main className={s.layout ? `screen ${s.layout}` : "screen"} key={s.id}>
         {s.cards.map((c) => (
           <Card key={c.id} question={c.question} title={c.title} tip={c.tip} grid={c.grid} hero={c.hero} badge={c.badge}
             bleed={c.kind === "globe" || c.kind === "pkmap" || !!c.bivariate}

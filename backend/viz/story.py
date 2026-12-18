@@ -14,7 +14,7 @@ is also decided here; the frontend just follows it.
 """
 from __future__ import annotations
 
-from .figures import BIVARIATE, data, fleet, forecast_numbers, n
+from .figures import BIVARIATE, data, fleet, forecast_numbers, n, ordinal
 from . import theme as T
 
 
@@ -90,21 +90,24 @@ def build_story() -> dict:
 
     # At most three headline numbers per screen, so the charts, not the number cards, hold the eye.
     screens = [
-        dict(id="global", title="Global satellites",
+        dict(id="global", title="Global satellites", layout="rows3",
              question="How many satellites are up there, and what are they for?",
              insight="Most working satellites are for communications. Does the internet really travel through them?",
              chips=[dict(v=n(working), l="working satellites"), dict(v=f"{comms_pct:.0f}%", l="for communications"),
                     dict(v=f"×{pop['Payload'] / then_v:.1f}", l="more satellites in orbit than in 2019")],
              cards=[
-                 card("globe", "Every working satellite, moving live", "c1-7 r12", hero=True, kind="globe",
+                 card("globe", "Every working satellite, moving live", "c1-7 r13", hero=True, kind="globe",
                       tip=f"{n(working)} satellites from CelesTrak's active element sets, positioned with SGP4 and coloured by purpose. "
                           "Pick a purpose above the globe, or a dot on the purpose chart, to show only those satellites. Drag to rotate, scroll to zoom.",
                       legend=[dict(label=p, colour=T.PURPOSE_COLOUR[p], count=purpose_n[p]) for p in T.PURPOSES]),
-                 card("sat_types", f"{comms_pct:.0f}% are for communications", "c8-12 r1",
-                      tip=f"All {n(working)} working satellites, every country and operator (CelesTrak active list, {d['as_of'][:10]}). "
-                          "Purpose is assigned from each satellite's name; names that match no rule are 'Other or unknown'. Click a dot to filter the globe."),
+                 card("owners", f"The US leads; Pakistan has {O['pakistan']['v']} in orbit", "c8-12 r1",
+                      tip=f"Payloads in orbit by owner country (CelesTrak SATCAT), working or not. International organisations and companies registered "
+                          f"without a country are left out. Pakistan ranks {ordinal(O['pakistan']['rank'])} of {O['countries']} countries. Log scale."),
                  card("then_now", f"From {n(then_v)} in 2019 to {n(pop['Payload'])} today", "c8-12 r2",
                       tip="Satellites (payloads, working or not) in orbit at the end of each year, CelesTrak SATCAT. Press play to watch the count grow."),
+                 card("sat_types", f"{comms_pct:.0f}% are for communications", "c8-12 r3",
+                      tip=f"All {n(working)} working satellites, every country and operator (CelesTrak active list, {d['as_of'][:10]}). "
+                          "Purpose is assigned from each satellite's name; names that match no rule are 'Other or unknown'. Click a dot to filter the globe."),
              ]),
         dict(id="internet", title="Internet: cables or satellites",
              question="Does the world's internet travel through satellites or through cables?",
@@ -112,7 +115,12 @@ def build_story() -> dict:
              chips=[dict(v=n(d["cables"]["n"]), l="submarine cables"), dict(v="≈ 99%", l="of traffic by cable"),
                     dict(v=n(constellations), l="internet satellites")],
              cards=[
-                 card("cable_map", f"{n(d['cables']['n'])} cables on the sea floor carry the internet", "c1-8 r12", hero=True,
+                 card("internet_split", f"{n(constellations)} internet satellites, {n(groups['Starlink'])} of them Starlink", "c1-4 r1",
+                      tip=f"The {n(comms)} communications satellites split into broadband internet constellations ({n(constellations)}) "
+                          "and other communications satellites (TV, phone and data relay). Many satellites, but about 1% of the traffic."),
+                 card("traffic", "99 of every 100 bytes cross borders by cable", "c1-4 r2",
+                      tip="Share of international internet traffic carried by submarine cables and by satellites. UN News, 2026. Each square is 1%."),
+                 card("cable_map", f"{n(d['cables']['n'])} cables on the sea floor carry the internet", "c5-12 r12", hero=True,
                       tip="Bright lines are submarine cables (TeleGeography). Countries are coloured by share of people online (World Bank) "
                           "and cable landing points.",
                       bivariate=[[BIVARIATE[row][col] for col in range(3)] for row in (2, 1, 0)],
@@ -120,11 +128,6 @@ def build_story() -> dict:
                              dict(label="Pakistan", layout={"geo.lonaxis.range": [32, 100], "geo.lataxis.range": [6, 40]}, visible=[True, True, True, True, True],
                                   note=f"Pakistan: {len(pkc['names'])} cables land at {', '.join(p['name'] for p in pkc['landings'])}; "
                                        f"{pak['internet_pct']:.0f}% of people online")]),
-                 card("traffic", "99 of every 100 bytes cross borders by cable", "c9-12 r1",
-                      tip="Share of international internet traffic carried by submarine cables and by satellites. UN News, 2026. Each square is 1%."),
-                 card("internet_split", f"{n(constellations)} internet satellites, {n(groups['Starlink'])} of them Starlink", "c9-12 r2",
-                      tip=f"The {n(comms)} communications satellites split into broadband internet constellations ({n(constellations)}) "
-                          "and other communications satellites (TV, phone and data relay). Many satellites, but about 1% of the traffic."),
              ]),
         dict(id="pakistan", title="Pakistan",
              question="What has Pakistan put in orbit, and where are its satellites now?",
