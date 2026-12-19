@@ -41,7 +41,7 @@ button{font:inherit;color:inherit}
 .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;
 box-shadow:var(--shadow)}
 .ch{display:flex;align-items:flex-start;gap:8px;padding:11px 14px 0 16px}
-.ct{min-width:0}
+.ct{min-width:0;flex:1}
 .q{margin:0 0 2px;font-size:12px;font-weight:500;color:var(--acc);line-height:16px}
 .card h3{font-size:16px;font-weight:600;line-height:21px}
 .card.hero h3{font-size:18px;line-height:23px}
