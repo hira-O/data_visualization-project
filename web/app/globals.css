@@ -169,6 +169,11 @@ font:600 16px 'Space Grotesk',Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 6
   .screen{grid-template-rows:minmax(380px,auto) minmax(320px,auto)}
   .screen.rows3{grid-template-rows:repeat(3,minmax(280px,auto))}
 }
+/* Global page only: a taller globe row; the page scrolls a little to reach the second row */
+@media (min-width:1001px){
+  .app:has(.screen.tall){height:auto;min-height:100vh}
+  .screen.grid4.tall{grid-template-rows:max(400px,calc((100vh - 130px)*.8)) max(280px,calc((100vh - 130px)*.42))}
+}
 @media (max-width:1000px){
   .screen.grid4{grid-template-rows:none}
   html,body{overflow-x:hidden}
