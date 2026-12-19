@@ -88,3 +88,4 @@ After changing a chart in `backend/viz/`, run `python -m backend.export_static` 
 ## Data sources
 
 CelesTrak (active element sets and SATCAT), TeleGeography submarine cable map, World Bank internet use, UN News (share of traffic by cable), Ferreira et al. 2024 (alumina per re-entry), Parker and Linares, MIT 2025 (orbital capacity under warming), and a hand checked table of Pakistan's satellites in `backend/reference/pakistan_satellites.csv`.
+
