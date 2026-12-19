@@ -431,15 +431,22 @@ def orbit_rings() -> go.Figure:
     hl = _band_marks(sat_hl, "working satellites", T.ACCENT, True) + _band_marks(deb_hl, "pieces of debris", "#6FE3C8", False)
     return fig(ring(sb["frames"][-1]) + [debris] + hl,
                frames=[go.Frame(name=str(f["year"]), data=ring(f), traces=[0]) for f in sb["frames"]],
-               margin=dict(l=8, r=8, t=8, b=40),
+               margin=dict(l=8, r=8, t=6, b=6, autoexpand=False),
                polar=dict(bgcolor="rgba(0,0,0,0)", hole=0.22, domain=dict(x=[0.3, 1], y=[0, 1]),
-                          radialaxis=dict(range=[150, 1250], tickvals=[400, 550, 800, 1200], ticktext=["400 km", "550 km", "800 km", "1,200 km altitude"],
+                          radialaxis=dict(range=[150, 1250], tickvals=[550, 800, 1200], ticktext=["550 km", "800 km", "1,200 km altitude"],
                                           tickfont=dict(size=10, color=T.INK3),
                                           gridcolor="#16243D", linecolor="rgba(0,0,0,0)", angle=90, tickangle=90),
                           angularaxis=dict(visible=False)),
                annotations=[dict(text="Earth", x=0.65, y=0.5, xref="paper", yref="paper", showarrow=False, font=dict(size=12, color=T.INK3)),
                             _band_note(sat_hl, "working satellites", T.ACCENT, True), _band_note(deb_hl, "pieces of debris", "#6FE3C8", False)],
-               **T.player(320, years, "Launched by "))
+               **_corner_player(T.player(320, years, "Launched by ")))
+
+
+def _corner_player(pl: dict) -> dict:
+    """Play button and year slider in the empty bottom-left corner, so the rings can use the card's full height."""
+    pl["updatemenus"][0].update(y=0, yanchor="bottom", pad=dict(t=0, b=0))
+    pl["sliders"][0].update(x=0.1, len=0.24, y=0, yanchor="bottom", pad=dict(t=0, b=4))
+    return pl
 
 
 def crowded_band(lows: list, counts: list, width: int) -> dict:
