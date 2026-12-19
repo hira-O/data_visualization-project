@@ -58,6 +58,11 @@ color:var(--ink2);font:400 12px/1.45 Inter,sans-serif;z-index:30;text-align:left
 /* pages with four charts: two per row, each row fills the screen, scroll down for the next two */
 .app:has(.screen.grid4){height:auto;min-height:100vh}
 .screen.grid4{grid-template-rows:repeat(2,max(440px,calc(100vh - 124px)))}
+/* tall windows (for example a 1080p screen at 80% zoom): all four charts fit on one screen, no scrolling */
+@media (min-width:1001px) and (min-height:1040px){
+  .app:has(.screen.grid4){height:100vh;height:100dvh}
+  .screen.grid4{grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}
+}
 /* the first page has three charts on the right: on shorter screens it scrolls instead of squeezing them */
 @media (min-width:1001px) and (max-height:1000px){
   .app:has(.screen.rows3){height:auto;min-height:100vh}
