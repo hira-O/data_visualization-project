@@ -146,12 +146,12 @@ def build_story() -> dict:
                       rings=[dict(name=k, who=who, avg=d["nav"][k]["avg"], total=d["nav"][k]["total"])
                              for k, who in [("GPS", "United States"), ("BeiDou", "China"), ("Galileo", "EU"), ("GLONASS", "Russia")]]),
              ]),
-        dict(id="crowding", title="Orbital crowding and debris", layout="grid4", question="How crowded has orbit become, and how much of it is debris?",
+        dict(id="crowding", title="Orbital crowding and debris", question="How crowded has orbit become, and how much of it is debris?",
              insight="Satellites pack into a few narrow heights, a third of what is up there is debris, and every year adds more.",
              chips=[dict(v=n(pop["total"]), l="objects in orbit"), dict(v=n(pop["Debris"]), l="pieces of debris"),
                     dict(v="+" + n(flows25["net"]), l="net objects in 2025")],
              cards=[
-                 card("orbit_rings", "Satellites crowd into a few heights", "c1-6 r1", hero=True, switch=True,
+                 card("orbit_rings", "Satellites crowd into a few heights", "c1-6 r12", hero=True, switch=True,
                       tip="Each ring is an altitude band seen from above the pole; brighter means more objects. Satellites: 25 km bands of working satellites, "
                           f"press play to watch them fill by launch year. Debris: 50 km bands of the {n(pop['Debris'])} tracked pieces (CelesTrak SATCAT).",
                       views=[dict(label="Working satellites", colour=T.BLUE, layout={"sliders[0].visible": True, "updatemenus[0].visible": True,
@@ -162,8 +162,8 @@ def build_story() -> dict:
                                   visible=[False, True, False, True])]),
                  card("object_types", "A third of everything up there is debris", "c7-12 r1",
                       tip="Everything tracked in orbit, by type. Payloads include satellites that no longer work."),
-                 card("breakups", f"Ten breakups made {top10:.0f}% of today's debris", "c1-6 r2", tip="Area: fragments catalogued from each event. Colour: share still in orbit."),
-                 card("net_growth", "Every year adds more than it removes", "c7-12 r2",
+                 card("breakups", f"Ten breakups made {top10:.0f}% of today's debris", "c7-9 r2", tip="Area: fragments catalogued from each event. Colour: share still in orbit."),
+                 card("net_growth", "Every year adds more than it removes", "c10-12 r2",
                       tip="Objects in orbit at the end of 2019, plus each year's launches minus re-entries, to today."),
              ]),
         dict(id="atmosphere", title="Atmosphere", question="What happens when satellites come back down?",
