@@ -90,7 +90,7 @@ def build_story() -> dict:
 
     # At most three headline numbers per screen, so the charts, not the number cards, hold the eye.
     screens = [
-        dict(id="global", title="Global satellites", layout="grid4",
+        dict(id="global", title="Global satellites", layout="grid4 tall",
              question="How many satellites are up there, and what are they for?",
              insight="Most working satellites are for communications. Does the internet really travel through them?",
              chips=[dict(v=n(working), l="working satellites"), dict(v=f"{comms_pct:.0f}%", l="for communications"),
