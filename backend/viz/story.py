@@ -90,22 +90,22 @@ def build_story() -> dict:
 
     # At most three headline numbers per screen, so the charts, not the number cards, hold the eye.
     screens = [
-        dict(id="global", title="Global satellites", layout="rows3",
+        dict(id="global", title="Global satellites", layout="grid4",
              question="How many satellites are up there, and what are they for?",
              insight="Most working satellites are for communications. Does the internet really travel through them?",
              chips=[dict(v=n(working), l="working satellites"), dict(v=f"{comms_pct:.0f}%", l="for communications"),
                     dict(v=f"×{pop['Payload'] / then_v:.1f}", l="more satellites in orbit than in 2019")],
              cards=[
-                 card("globe", "Every working satellite, moving live", "c1-7 r13", hero=True, kind="globe",
+                 card("globe", "Every working satellite, moving live", "c1-6 r1", hero=True, kind="globe",
                       tip=f"{n(working)} satellites from CelesTrak's active element sets, positioned with SGP4 and coloured by purpose. "
                           "Pick a purpose above the globe, or a dot on the purpose chart, to show only those satellites. Drag to rotate, scroll to zoom.",
                       legend=[dict(label=p, colour=T.PURPOSE_COLOUR[p], count=purpose_n[p]) for p in T.PURPOSES]),
-                 card("owners", f"The US leads; Pakistan has {O['pakistan']['v']} in orbit", "c8-12 r1",
+                 card("owners", f"The US leads; Pakistan has {O['pakistan']['v']} in orbit", "c7-12 r1",
                       tip=f"Payloads in orbit by owner country (CelesTrak SATCAT), working or not. International organisations and companies registered "
                           f"without a country are left out. Pakistan ranks {ordinal(O['pakistan']['rank'])} of {O['countries']} countries. Log scale."),
-                 card("then_now", f"From {n(then_v)} in 2019 to {n(pop['Payload'])} today", "c8-12 r2",
+                 card("then_now", f"From {n(then_v)} in 2019 to {n(pop['Payload'])} today", "c1-6 r2",
                       tip="Satellites (payloads, working or not) in orbit at the end of each year, CelesTrak SATCAT. Press play to watch the count grow."),
-                 card("sat_types", f"{comms_pct:.0f}% are for communications", "c8-12 r3",
+                 card("sat_types", f"{comms_pct:.0f}% are for communications", "c7-12 r2",
                       tip=f"All {n(working)} working satellites, every country and operator (CelesTrak active list, {d['as_of'][:10]}). "
                           "Purpose is assigned from each satellite's name; names that match no rule are 'Other or unknown'. Click a dot to filter the globe."),
              ]),
@@ -146,12 +146,12 @@ def build_story() -> dict:
                       rings=[dict(name=k, who=who, avg=d["nav"][k]["avg"], total=d["nav"][k]["total"])
                              for k, who in [("GPS", "United States"), ("BeiDou", "China"), ("Galileo", "EU"), ("GLONASS", "Russia")]]),
              ]),
-        dict(id="crowding", title="Orbital crowding and debris", question="How crowded has orbit become, and how much of it is debris?",
+        dict(id="crowding", title="Orbital crowding and debris", layout="grid4", question="How crowded has orbit become, and how much of it is debris?",
              insight="Satellites pack into a few narrow heights, a third of what is up there is debris, and every year adds more.",
              chips=[dict(v=n(pop["total"]), l="objects in orbit"), dict(v=n(pop["Debris"]), l="pieces of debris"),
                     dict(v="+" + n(flows25["net"]), l="net objects in 2025")],
              cards=[
-                 card("orbit_rings", "Satellites crowd into a few heights", "c1-6 r12", hero=True, switch=True,
+                 card("orbit_rings", "Satellites crowd into a few heights", "c1-6 r1", hero=True, switch=True,
                       tip="Each ring is an altitude band seen from above the pole; brighter means more objects. Satellites: 25 km bands of working satellites, "
                           f"press play to watch them fill by launch year. Debris: 50 km bands of the {n(pop['Debris'])} tracked pieces (CelesTrak SATCAT).",
                       views=[dict(label="Working satellites", colour=T.BLUE, layout={"sliders[0].visible": True, "updatemenus[0].visible": True,
@@ -162,8 +162,8 @@ def build_story() -> dict:
                                   visible=[False, True, False, True])]),
                  card("object_types", "A third of everything up there is debris", "c7-12 r1",
                       tip="Everything tracked in orbit, by type. Payloads include satellites that no longer work."),
-                 card("breakups", f"Ten breakups made {top10:.0f}% of today's debris", "c7-9 r2", tip="Area: fragments catalogued from each event. Colour: share still in orbit."),
-                 card("net_growth", "Every year adds more than it removes", "c10-12 r2",
+                 card("breakups", f"Ten breakups made {top10:.0f}% of today's debris", "c1-6 r2", tip="Area: fragments catalogued from each event. Colour: share still in orbit."),
+                 card("net_growth", "Every year adds more than it removes", "c7-12 r2",
                       tip="Objects in orbit at the end of 2019, plus each year's launches minus re-entries, to today."),
              ]),
         dict(id="atmosphere", title="Atmosphere", question="What happens when satellites come back down?",
